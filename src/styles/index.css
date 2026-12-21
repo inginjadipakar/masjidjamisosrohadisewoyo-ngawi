@@ -1,6 +1,7 @@
 @import './fonts.css';
 @import './tailwind.css';
 @import './theme.css';
+@import './calm.css';
 
 /* ── Animasi Karakter Anak TPA (Film Jumbo Style) ── */
 @keyframes jumboFloat {
