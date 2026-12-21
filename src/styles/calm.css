@@ -308,9 +308,16 @@
   border-radius: var(--calm-radius);
   background: var(--calm-accent);
   color: var(--calm-accent-ink);
-  font-size: var(--calm-step-1);
+  font-size: var(--calm-step-0);
   font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
   transition: background-color var(--calm-dur-short) var(--calm-ease);
+}
+@media (min-width: 30rem) {
+  .mjs-calm .calm-btn-primary {
+    font-size: var(--calm-step-1);
+  }
 }
 .mjs-calm .calm-btn-primary:hover {
   background: var(--calm-accent-hover);

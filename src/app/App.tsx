@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import { Menu, X, ChevronDown, ChevronRight, ChevronLeft, ArrowRight, BookOpen, Users, Heart, Star, Wheat, Gift, Gem, Monitor, Handshake, ShoppingBag, Home, RefreshCw, Copy, Check, ShieldCheck, Sparkles, HandHeart, GraduationCap } from "lucide-react";
-import { gsap } from "gsap";
 import TpaProfilePage from "./components/tpa/TpaProfilePage";
 import TpaAdminPortal from "./components/tpa/TpaAdminPortal";
+import { useDonation } from "./donasi/DonationContext";
+import type { DonationPurposeId } from "../data/donasi";
 
 /* ── Ticker & Floating Waterfall animation injected once ── */
 const tickerStyle = `
@@ -25,14 +26,6 @@ const tickerStyle = `
   .animate-float-slow { animation: floatUp 34s linear infinite; }
   .animate-float-medium { animation: floatUp 26s linear infinite; }
   .animate-float-fast { animation: floatUp 20s linear infinite; }
-  .split-panel-top {
-    clip-path: inset(0% 0% 0% 0%);
-    will-change: clip-path;
-  }
-  .split-panel-bottom {
-    clip-path: inset(0% 0% 0% 0%);
-    will-change: clip-path;
-  }
 `;
 
 /* ── Data ── */
@@ -692,13 +685,10 @@ export default function App() {
   const [donationType, setDonationType] = useState<"bulanan" | "sekali">("bulanan");
   const [selectedNominal, setSelectedNominal] = useState(50000);
   const [customNominal, setCustomNominal] = useState("");
-  const [showDonationPopup, setShowDonationPopup] = useState(false);
-  const [popupNominal, setPopupNominal] = useState(50000);
-  const [popupCustom, setPopupCustom] = useState("");
   const [copiedBankNo, setCopiedBankNo] = useState<string | null>(null);
-  const [activePopupBank, setActivePopupBank] = useState<string>("operasional");
   const [activeSectionBank, setActiveSectionBank] = useState<string>("operasional");
   const scrollToPillarRef = useRef<((i: number) => void) | null>(null);
+  const { openDonation } = useDonation();
 
   const handleCopyAccount = (no: string) => {
     navigator.clipboard.writeText(no);
@@ -706,45 +696,8 @@ export default function App() {
     setTimeout(() => setCopiedBankNo(null), 2200);
   };
 
-  // Auto trigger popup on page reload/load after 1.5 seconds
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setShowDonationPopup(true);
-    }, 1500);
-    return () => clearTimeout(timer);
-  }, []);
 
-  // GSAP animation when popup is toggled
-  useEffect(() => {
-    if (showDonationPopup) {
-      const backdrop = document.getElementById("popup-backdrop");
-      const card = document.getElementById("popup-card");
-      if (backdrop && card) {
-        gsap.fromTo(backdrop, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" });
-        gsap.fromTo(
-          card,
-          { scale: 0.88, opacity: 0, y: 24 },
-          { scale: 1, opacity: 1, y: 0, duration: 0.55, ease: "back.out(1.4)" }
-        );
-      }
-    }
-  }, [showDonationPopup]);
 
-  const closePopup = () => {
-    const backdrop = document.getElementById("popup-backdrop");
-    const card = document.getElementById("popup-card");
-    if (backdrop && card) {
-      gsap.to(card, { scale: 0.92, opacity: 0, y: 15, duration: 0.25, ease: "power2.in" });
-      gsap.to(backdrop, {
-        opacity: 0,
-        duration: 0.25,
-        ease: "power2.in",
-        onComplete: () => setShowDonationPopup(false),
-      });
-    } else {
-      setShowDonationPopup(false);
-    }
-  };
 
   const [activeMobileDropdown, setActiveMobileDropdown] = useState<string | null>(null);
   const [currentView, setCurrentView] = useState<"home" | "sewa-ruangan" | "mjs-edukasi" | "wedding-organizer" | "tpa-mjs" | "admin-tpa">("home");
@@ -825,27 +778,6 @@ export default function App() {
     return () => clearInterval(timer);
   }, []);
 
-  // Initial page load / reload GSAP Split-Screen Intro animation
-  useEffect(() => {
-    const overlay = document.getElementById("transition-overlay");
-    const splitTop = document.getElementById("split-top");
-    const splitBottom = document.getElementById("split-bottom");
-    const brand = document.getElementById("overlay-brand");
-
-    if (overlay && splitTop && splitBottom && brand) {
-      overlay.style.pointerEvents = "all";
-      const tl = gsap.timeline({
-        onComplete: () => {
-          overlay.style.pointerEvents = "none";
-        },
-      });
-
-      tl.to(brand, { opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" })
-        .to(brand, { opacity: 0, scale: 0.8, duration: 0.35, ease: "power2.in" }, "+=0.3")
-        .to(splitTop, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.8, ease: "expo.inOut" }, "-=0.15")
-        .to(splitBottom, { clipPath: "inset(100% 0% 0% 0%)", duration: 0.8, ease: "expo.inOut" }, "<");
-    }
-  }, []);
 
   const currentSlide = heroSlides[heroSlide];
   const activeAccordionItem =
@@ -889,325 +821,10 @@ export default function App() {
     return String(n);
   };
 
-  const handleWhatsAppDonation = (amount?: number | string) => {
-    const phone = "6287894416915";
-    const amountStr = amount ? ` sebesar Rp ${Number(amount).toLocaleString("id-ID")}` : "";
-    const message = encodeURIComponent(
-      `Assalamualaikum Warahmatullahi Wabarakatuh, saya ingin berdonasi${amountStr} untuk Masjid Jami Sosrohadisewoyo.`
-    );
-    window.open(`https://wa.me/${phone}?text=${message}`, "_blank", "noopener,noreferrer");
-  };
-
-  const isTransitioningRef = useRef(false);
-
-  const triggerPageTransition = (onMidTransition?: () => void, targetHeadingId?: string) => {
-    if (isTransitioningRef.current) return;
-    isTransitioningRef.current = true;
-
-    const overlay = document.getElementById("transition-overlay");
-    const splitTop = document.getElementById("split-top");
-    const splitBottom = document.getElementById("split-bottom");
-    const brand = document.getElementById("overlay-brand");
-
-    if (!overlay || !splitTop || !splitBottom) {
-      if (onMidTransition) onMidTransition();
-      isTransitioningRef.current = false;
-      return;
-    }
-
-    overlay.style.pointerEvents = "all";
-
-    const tl = gsap.timeline({
-      defaults: { duration: 1.2, ease: "expo.inOut" },
-      onComplete: () => {
-        overlay.style.pointerEvents = "none";
-        isTransitioningRef.current = false;
-      },
-    });
-
-    // Phase 1: Wipe IN (Split screen closes from top and bottom)
-    tl.to(splitTop, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.7, ease: "expo.inOut" }, 0)
-      .to(splitBottom, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.7, ease: "expo.inOut" }, 0)
-      .to(brand, { opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" }, "-=0.4");
-
-    // Phase 2: Action at mid-transition (instant jump while screen covered)
-    tl.add(() => {
-      if (onMidTransition) onMidTransition();
-    });
-
-    // Pause briefly so the instant scroll settles before revealing
-    tl.to({}, { duration: 0.25 });
-
-    // Phase 3: Wipe OUT (Split screen opens back up)
-    tl.to(brand, { opacity: 0, scale: 0.8, duration: 0.3, ease: "power2.in" })
-      .to(splitTop, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.75, ease: "expo.inOut" }, "-=0.1")
-      .to(splitBottom, { clipPath: "inset(100% 0% 0% 0%)", duration: 0.75, ease: "expo.inOut" }, "<");
-
-    // Phase 4: GSAP Stagger Reveal effect on target heading
-    if (targetHeadingId) {
-      tl.add(() => {
-        const heading = document.getElementById(targetHeadingId);
-        if (heading) {
-          const targets = heading.children.length > 0 ? Array.from(heading.children) : [heading];
-          gsap.fromTo(
-            targets,
-            { y: 40, opacity: 0 },
-            { y: 0, opacity: 1, duration: 1.0, stagger: 0.12, ease: "expo.out", clearProps: "all" }
-          );
-        }
-      }, "-=0.5");
-    }
-  };
-
   return (
     <>
       <style>{tickerStyle}</style>
 
-      {/* ─────────────── GSAP SPLIT-SCREEN CLIP-PATH OVERLAY ─────────────── */}
-      <div
-        id="transition-overlay"
-        className="fixed inset-0 z-[999999] pointer-events-none flex flex-col overflow-hidden"
-        aria-hidden="true"
-      >
-        <div
-          id="split-top"
-          className="absolute top-0 left-0 w-full h-[50.5%] bg-gradient-to-br from-[#052E1C] via-[#064E3B] to-[#0F766E] split-panel-top"
-        />
-        <div
-          id="split-bottom"
-          className="absolute bottom-0 left-0 w-full h-[50.5%] bg-gradient-to-tr from-[#064E3B] via-[#0F766E] to-[#052E1C] split-panel-bottom"
-        />
-        <div
-          id="overlay-brand"
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[10000] opacity-0 scale-75 pointer-events-none flex flex-col items-center gap-3"
-        >
-          <img
-            src="/media/image/logo.png"
-            alt="Masjid Jami Sosrohadisewoyo"
-            className="h-28 w-auto object-contain drop-shadow-[0_10px_25px_rgba(0,0,0,0.5)]"
-          />
-          <div className="h-0.5 w-16 bg-[#C89B3C] rounded-full animate-pulse" />
-        </div>
-      </div>
-
-      {/* ─────────────── CLEAN DUAL-CARD OVERLAPPING DONATION POPUP ─────────────── */}
-      {showDonationPopup && currentView !== "tpa-mjs" && currentView !== "admin-tpa" && (
-        <div
-          id="popup-backdrop"
-          className="fixed inset-0 z-[100000] bg-black/60 backdrop-blur-md flex items-start justify-center p-3 sm:p-6 overflow-y-auto"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closePopup();
-          }}
-        >
-          <div
-            id="popup-card"
-            className="relative w-full max-w-[820px] my-auto flex flex-col md:flex-row items-stretch justify-center pointer-events-auto"
-          >
-            {/* 1. CARD IMAGE (Kiri / Belakang) */}
-            <div className="relative w-full md:w-[48%] h-[220px] sm:h-[280px] md:min-h-[440px] rounded-[24px] md:rounded-[32px] overflow-hidden shadow-xl border border-white/30 shrink-0 bg-slate-900 group">
-              <img
-                src="/media/image/baitulmal.png"
-                alt="Masjid Jami Sosrohadisewoyo Donasi"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-
-              {/* Badge Top-Left */}
-              <div className="absolute top-4 left-4 z-0">
-                <div className="inline-flex items-center gap-1.5 bg-black/60 backdrop-blur-md border border-white/20 px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase text-[#FCD34D] shadow-lg">
-                  <Sparkles size={12} className="animate-pulse" />
-                  <span>Program Baitul Mal</span>
-                </div>
-              </div>
-
-              {/* Info Bottom-Left (Scope max-w-[52%] so it never gets overlapped by the right card) */}
-              <div className="absolute bottom-4 left-4 max-w-[50%] md:max-w-[54%] text-white z-0">
-                <h4
-                  className="text-base sm:text-lg font-black text-white leading-snug drop-shadow-md"
-                  style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                >
-                  Tebar Kebajikan, Berdayakan Umat
-                </h4>
-                <p className="text-white/80 text-[10px] sm:text-[11px] mt-1 font-medium leading-tight">
-                  ATM Beras, Beasiswa Yatim & Operasional Dakwah
-                </p>
-              </div>
-            </div>
-
-            {/* 2. CARD POPUP (Kanan / Tumpang Nindih / Clean White) */}
-            <div className="relative w-full md:w-[60%] bg-white text-slate-900 rounded-[24px] md:rounded-[32px] p-5 sm:p-6 shadow-[0_20px_50px_rgba(0,0,0,0.25)] border border-slate-100 -mt-8 md:-mt-0 md:-ml-14 z-10 flex flex-col justify-between overflow-y-auto" style={{ maxHeight: 'min(85svh, 700px)' }}>
-              {/* Close Button */}
-              <button
-                onClick={closePopup}
-                className="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-900 hover:text-white flex items-center justify-center transition-all cursor-pointer shadow-sm z-20"
-                aria-label="Tutup"
-              >
-                <X size={16} />
-              </button>
-
-              <div>
-                {/* Header Tag */}
-                <div className="inline-flex items-center gap-1.5 text-[#0F766E] text-[10px] font-extrabold tracking-[0.18em] uppercase mb-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#0F766E] animate-pulse" />
-                  Masjid Jami Sosrohadisewoyo
-                </div>
-
-                {/* Clean Title */}
-                <h3
-                  className="text-xl sm:text-2xl font-black text-slate-900 leading-[1.2] mb-2"
-                  style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                >
-                  Bukan sekadar donasi.
-                  <br />
-                  <span className="text-[#0F766E] italic">Ini adalah amal jariyah.</span>
-                </h3>
-
-                {/* Subtitle / Quote */}
-                <p className="text-slate-600 text-xs leading-relaxed mb-3.5 font-medium">
-                  Setiap rupiah donasi Anda menjadi beras untuk keluarga dhuafa, beasiswa anak yatim,
-                  dan operasional dakwah yang pahalanya terus mengalir.
-                </p>
-
-                {/* Nominal Selector Pills */}
-                <div className="mb-3">
-                  <label className="text-slate-400 text-[10px] font-bold uppercase tracking-wider block mb-1.5">
-                    Pilih Nominal Donasi
-                  </label>
-                  <div className="grid grid-cols-3 gap-1.5 mb-2">
-                    {[25000, 50000, 100000, 250000, 500000].map((nom) => {
-                      const isSelected = popupNominal === nom && !popupCustom;
-                      return (
-                        <button
-                          key={nom}
-                          onClick={() => {
-                            setPopupNominal(nom);
-                            setPopupCustom("");
-                          }}
-                          className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition-all duration-200 cursor-pointer border ${
-                            isSelected
-                              ? "bg-[#064E3B] text-white border-[#064E3B] shadow-sm scale-[1.02]"
-                              : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 hover:border-slate-300"
-                          }`}
-                        >
-                          Rp {formatShort(nom)}
-                        </button>
-                      );
-                    })}
-                    <input
-                      type="number"
-                      placeholder="Lainnya"
-                      value={popupCustom}
-                      onChange={(e) => setPopupCustom(e.target.value)}
-                      className="py-1.5 px-2 rounded-lg text-[11px] font-bold bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0F766E] transition-colors"
-                    />
-                  </div>
-
-                  {/* Dynamic Impact Box following selected bank account */}
-                  {(() => {
-                    const selBank = bankAccounts.find((b) => b.id === activePopupBank) || bankAccounts[0];
-                    return (
-                      <div className={`border rounded-xl p-2.5 flex flex-col gap-1 text-[11px] font-semibold transition-all duration-300 ${selBank.impactBg}`}>
-                        <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider">
-                          <Heart size={13} className="shrink-0" style={{ color: selBank.accentColor }} />
-                          <span>{selBank.impactTitle}</span>
-                        </div>
-                        <p className="leading-tight opacity-90">{selBank.impactText}</p>
-                      </div>
-                    );
-                  })()}
-                </div>
-
-                {/* Bank Account Selector Tabs & Details */}
-                <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 mb-3.5">
-                  <div className="flex items-center justify-between text-[10px] mb-2">
-                    <span className="text-slate-500 font-bold uppercase tracking-wider">
-                      Pilih Rekening Tujuan Transfer (BSI)
-                    </span>
-                    <span className="text-[#0F766E] font-bold flex items-center gap-1">
-                      <ShieldCheck size={12} /> Terverifikasi Amanah
-                    </span>
-                  </div>
-
-                  {/* 4 Tabs */}
-                  <div className="grid grid-cols-4 gap-1 mb-2.5">
-                    {bankAccounts.map((acc) => {
-                      const isSel = activePopupBank === acc.id;
-                      return (
-                        <button
-                          key={acc.id}
-                          onClick={() => setActivePopupBank(acc.id)}
-                          className={`py-1 px-1.5 rounded-lg text-[9px] font-bold transition-all duration-200 cursor-pointer text-center border truncate ${
-                            isSel
-                              ? "bg-[#064E3B] text-white border-[#064E3B] shadow-sm"
-                              : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
-                          }`}
-                        >
-                          {acc.shortTitle}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Active Bank Card Detail */}
-                  {(() => {
-                    const currentBank = bankAccounts.find((b) => b.id === activePopupBank) || bankAccounts[0];
-                    const isCopied = copiedBankNo === currentBank.accountNo;
-                    return (
-                      <div className="bg-white rounded-xl p-3 border border-slate-200 shadow-sm">
-                        <div className="flex items-center justify-between mb-1">
-                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${currentBank.tagBg}`}>
-                            {currentBank.badge}
-                          </span>
-                          <span className="text-[10px] font-bold text-slate-400">BSI</span>
-                        </div>
-                        <div className="flex items-center justify-between my-1">
-                          <div>
-                            <div className="text-sm font-black text-slate-900 font-mono tracking-wide">
-                              {currentBank.formattedNo}
-                            </div>
-                            <div className="text-[11px] font-semibold text-slate-600">{currentBank.name}</div>
-                          </div>
-                          <button
-                            onClick={() => handleCopyAccount(currentBank.accountNo)}
-                            className="flex items-center gap-1 bg-[#C89B3C] hover:bg-[#b5882e] text-white px-2.5 py-1 rounded-md text-[11px] font-bold transition-all shadow-sm active:scale-95 cursor-pointer shrink-0"
-                          >
-                            {isCopied ? <Check size={12} /> : <Copy size={12} />}
-                            <span>{isCopied ? "Tersalin" : "Salin"}</span>
-                          </button>
-                        </div>
-                        <p className="text-[10px] text-slate-500 leading-relaxed font-medium mt-1 pt-1 border-t border-slate-100">
-                          {currentBank.description}
-                        </p>
-                      </div>
-                    );
-                  })()}
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex flex-col gap-1.5">
-                <button
-                  onClick={() => {
-                    closePopup();
-                    handleWhatsAppDonation(popupCustom || popupNominal);
-                  }}
-                  className="w-full bg-[#C89B3C] hover:bg-[#b5882e] text-white font-bold py-3 px-5 rounded-full text-xs tracking-wider uppercase transition-all duration-300 shadow-md shadow-[#C89B3C]/20 hover:scale-[1.01] flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <span>Donasi Sekarang</span>
-                  <ArrowRight size={15} />
-                </button>
-
-                <button
-                  onClick={closePopup}
-                  className="text-slate-400 hover:text-slate-700 text-[11px] font-semibold py-0.5 transition-colors cursor-pointer text-center"
-                >
-                  Tutup
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
 
       <div
         className="min-h-screen text-foreground"
@@ -1345,7 +962,7 @@ export default function App() {
                 Menjadi Bagian
               </button>
               <button
-                onClick={() => handleWhatsAppDonation()}
+                onClick={() => openDonation()}
                 className="bg-[#C89B3C] hover:bg-[#b5882e] text-white text-sm font-bold px-5 py-2.5 rounded-full transition-all duration-300 hover:shadow-lg hover:shadow-[#C89B3C]/30 tracking-wide cursor-pointer"
               >
                 DONASI
@@ -1436,7 +1053,7 @@ export default function App() {
               <button
                 onClick={() => {
                   setMenuOpen(false);
-                  handleWhatsAppDonation();
+                  openDonation();
                 }}
                 className="bg-[#C89B3C] text-white font-bold py-3 rounded-full mt-2 tracking-wide cursor-pointer"
               >
@@ -3798,8 +3415,13 @@ export default function App() {
                 {/* CTA button */}
                 <button
                   onClick={() => {
-                    const currentAcc = bankAccounts.find((a) => a.id === activeSectionBank) || bankAccounts[0];
-                    handleWhatsAppDonation(customNominal || selectedNominal, currentAcc.title, currentAcc.accountNo);
+                    const purposeByBank: Record<string, DonationPurposeId> = {
+                      operasional: "infak",
+                      investasi: "wakaf",
+                      event: "santunan",
+                    };
+                    const amount = customNominal ? Number(String(customNominal).replace(/\D/g, "")) : selectedNominal;
+                    openDonation({ purposeId: purposeByBank[activeSectionBank], amount });
                   }}
                   className="w-full mt-4 text-white font-black py-3.5 rounded-full text-sm tracking-widest transition-all duration-300 shadow-lg uppercase hover:scale-[1.02] cursor-pointer"
                   style={{
@@ -4029,7 +3651,7 @@ export default function App() {
             </p>
 
             <button
-              onClick={() => handleWhatsAppDonation()}
+              onClick={() => openDonation()}
               className="group inline-flex items-center gap-3 bg-[#064E3B] hover:bg-[#0F766E] text-white font-black px-9 py-4.5 rounded-full text-sm sm:text-base transition-all duration-300 shadow-2xl shadow-[#064E3B]/30 tracking-wide hover:scale-105 cursor-pointer"
             >
               Mulai Berdonasi
@@ -4152,7 +3774,7 @@ export default function App() {
                   mendatang.
                 </p>
                 <button
-                  onClick={() => handleWhatsAppDonation()}
+                  onClick={() => openDonation()}
                   className="w-full bg-[#C89B3C] hover:bg-[#b5882e] text-white font-bold py-3.5 rounded-full transition-all duration-300 text-sm tracking-widest uppercase shadow-lg shadow-[#C89B3C]/20 cursor-pointer"
                 >
                   Donasi Sekarang

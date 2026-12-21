@@ -91,7 +91,7 @@ export function DonationDialog({ open, onOpenChange, initialPurposeId, initialAm
           <div className="calm-inlay" />
 
           {/* Dinding kapur: isi */}
-          <div className="bg-calm-bg text-calm-ink overflow-y-auto px-5 py-6 sm:px-8 sm:py-8">
+          <div className="bg-calm-bg text-calm-ink overflow-y-auto px-4 py-6 sm:px-8 sm:py-8">
             {step === 1 ? (
               <div key="step-1" className="calm-step">
                 <DialogPrimitive.Title asChild>
@@ -117,7 +117,7 @@ export function DonationDialog({ open, onOpenChange, initialPurposeId, initialAm
                           className="calm-radio"
                         />
                         <span className="flex flex-col gap-1">
-                          <span className="text-calm-1 font-bold leading-snug">{p.label}</span>
+                          <span className="text-[1.1875rem] sm:text-calm-1 font-bold leading-snug">{p.label}</span>
                           <span className="text-calm--1 text-calm-ink-muted leading-normal">{p.impact}</span>
                         </span>
                       </label>
@@ -207,10 +207,10 @@ export function DonationDialog({ open, onOpenChange, initialPurposeId, initialAm
 
                   {/* Panel kaca berbingkai jati */}
                   <div className="calm-teak mt-5 rounded-calm p-2.5">
-                    <div className="calm-glass rounded-[3px] px-5 py-5">
-                      <p className="text-calm--1 text-calm-ink-muted">{account.bank}</p>
+                    <div className="calm-glass rounded-[3px] px-5 pt-5 pb-3">
                       {account.accountNo ? (
                         <>
+                          <p className="text-calm--1 text-calm-ink-muted">{account.bank}</p>
                           <p className="calm-num mt-1 font-calm-display text-calm-4 font-bold leading-none tracking-[0.02em] text-calm-ink">
                             {formatAccountNo(account.accountNo)}
                           </p>
@@ -232,10 +232,10 @@ export function DonationDialog({ open, onOpenChange, initialPurposeId, initialAm
                         </>
                       ) : (
                         <>
-                          <p className="mt-1 text-calm-1 font-bold leading-snug">
+                          <p className="text-calm-1 font-bold leading-snug">
                             Rekening zakat sedang disiapkan pengurus.
                           </p>
-                          <p className="mt-2 text-calm-0 text-calm-ink-muted">
+                          <p className="mt-2 mb-2 text-calm-0 text-calm-ink-muted">
                             Kabari pengurus lewat WhatsApp, insyaallah nomor rekening zakat akan dikirimkan.
                           </p>
                         </>
