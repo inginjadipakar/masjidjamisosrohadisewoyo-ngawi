@@ -969,6 +969,122 @@
   max-width: 44rem;
 }
 
+/* ── Footer: balok jati penutup ── */
+.mjs-calm.calm-footer {
+  color: var(--calm-on-teak);
+}
+.mjs-calm .calm-footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: clamp(3rem, 6vw, 5rem) 1.25rem 2.5rem;
+}
+@media (min-width: 768px) {
+  .mjs-calm .calm-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .mjs-calm .calm-footer-grid {
+    grid-template-columns: 1.2fr 0.8fr 1fr 1fr;
+    gap: 3rem;
+    padding-inline: clamp(2rem, 5vw, 6rem);
+  }
+}
+.mjs-calm .calm-footer-heading {
+  font-family: var(--calm-font-display);
+  font-weight: 700;
+  font-size: var(--calm-step-1);
+  line-height: 1.25;
+  margin-bottom: 0.75rem;
+}
+.mjs-calm .calm-footer-muted {
+  color: var(--calm-on-teak-muted);
+  line-height: 1.6;
+}
+.mjs-calm .calm-footer-address {
+  margin-top: 1.25rem;
+  font-style: normal;
+  line-height: 1.6;
+  color: var(--calm-on-teak-muted);
+}
+.mjs-calm .calm-footer-contacts {
+  margin-top: 1rem;
+}
+.mjs-calm .calm-footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--calm-on-teak);
+  font-size: var(--calm-step-0);
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color var(--calm-dur-short) var(--calm-ease);
+}
+.mjs-calm .calm-footer-link:hover {
+  text-decoration-color: var(--calm-accent);
+}
+.mjs-calm .calm-footer-no {
+  font-family: var(--calm-font-display);
+  font-weight: 700;
+  font-size: var(--calm-step-2);
+  letter-spacing: 0.04em;
+}
+.mjs-calm .calm-footer-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  margin-top: 0.75rem;
+  padding: 0 1.125rem;
+  border: 1.5px solid rgb(241 230 212 / 0.6);
+  border-radius: var(--calm-radius);
+  color: var(--calm-on-teak);
+  font-weight: 700;
+  transition: background-color var(--calm-dur-short) var(--calm-ease);
+}
+.mjs-calm .calm-footer-copy:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+.mjs-calm .calm-footer-status {
+  margin-top: 0.5rem;
+  font-weight: 700;
+}
+.mjs-calm .calm-footer-status:empty {
+  display: none;
+}
+.mjs-calm .calm-footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: 1.5rem 1.25rem 2rem;
+  border-top: 1px solid rgb(241 230 212 / 0.25);
+  color: var(--calm-on-teak-muted);
+  font-size: var(--calm-step--1);
+}
+@media (min-width: 1200px) {
+  .mjs-calm .calm-footer-bottom {
+    padding-inline: clamp(2rem, 5vw, 6rem);
+  }
+}
+.mjs-calm .calm-footer-credit {
+  color: var(--calm-on-teak);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.mjs-calm.calm-footer :focus-visible {
+  outline-color: var(--calm-accent);
+}
+
 /* ── Navbar balok jati ── */
 .mjs-calm .calm-brand:focus-visible,
 .mjs-calm .calm-nav-link:focus-visible,

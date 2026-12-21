@@ -14,6 +14,7 @@ import { InviteSection } from "./home/sections/InviteSection";
 import { GivingSection } from "./home/sections/GivingSection";
 import { NewsSection } from "./home/sections/NewsSection";
 import { ClosingSection } from "./home/sections/ClosingSection";
+import { SiteFooter } from "./home/SiteFooter";
 import type { NavTarget } from "./home/navigation";
 
 /* ── Ticker & Floating Waterfall animation injected once ── */
@@ -1759,142 +1760,8 @@ export default function App() {
         </HomeFrame>
         )}
 
-        {/* ─────────────── FOOTER ─────────────── */}
-        {currentView !== "tpa-mjs" && currentView !== "admin-tpa" && currentView !== "zakat" && (
-        <footer className="relative overflow-hidden">
-          <div className="absolute inset-0">
-            <img
-              src="/media/image/footerbg.png"
-              alt="Masjid Jami Sosrohadisewoyo"
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-[#064E3B]/92" />
-          </div>
-
-          <div className="relative z-10 max-w-[1400px] mx-auto px-6 lg:px-10 pt-20 pb-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-16 items-start">
-              {/* Col 1 – Brand */}
-              <div className="flex flex-col">
-                {/* Logo — tanpa jarak berlebih */}
-                <img
-                  src="/media/image/logo.png"
-                  alt="Masjid Jami Sosrohadisewoyo"
-                  className="h-28 sm:h-32 w-auto object-contain drop-shadow-xl mb-4 self-start"
-                />
-                {/* Alamat — langsung di bawah logo, sejajar dengan Baitul Mal */}
-                <p className="text-white/60 text-sm leading-relaxed mb-4">
-                  Jalan Monginsidi No. 51, RT 011/RW 002,<br />
-                  Desa Pelem (Pelem II), Kec. Ngawi,<br />
-                  Kabupaten Ngawi, Jawa Timur
-                </p>
-                <div className="flex flex-col gap-2.5 text-sm">
-                  <a
-                    href="https://wa.me/6287894416915"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2.5 text-white/80 hover:text-[#25D366] transition-colors font-medium group self-start"
-                  >
-                    <div className="w-7 h-7 rounded-full bg-[#25D366] flex items-center justify-center text-white shrink-0 shadow-md group-hover:scale-110 transition-transform">
-                      <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                        <path d="M12.012 2c-5.506 0-9.989 4.478-9.99 9.984 0 1.758.459 3.474 1.33 4.987l-1.412 5.161 5.283-1.386c1.455.794 3.1 1.214 4.786 1.215h.004c5.505 0 9.988-4.478 9.989-9.985.001-2.669-1.034-5.177-2.919-7.063-1.884-1.886-4.39-2.913-7.071-2.913zm5.955 14.129c-.253.712-1.464 1.358-2.025 1.442-.516.077-1.173.109-1.89-.12-.435-.14-1.002-.327-1.734-.644-3.097-1.341-5.111-4.475-5.267-4.683-.154-.207-1.261-1.677-1.261-3.198 0-1.52.793-2.268 1.077-2.559.283-.292.617-.365.823-.365.206 0 .412.002.593.011.192.009.45-.073.704.536.262.628.894 2.183.972 2.342.077.159.129.344.025.552-.103.207-.154.336-.309.516-.154.181-.325.405-.464.544-.154.154-.315.322-.136.63.181.309.801 1.323 1.72 2.143 1.18 1.052 2.176 1.378 2.485 1.533.309.155.49.129.67-.077.181-.206.772-.901.978-1.21.206-.309.412-.258.695-.155.283.103 1.8.85 2.109 1.004.309.155.515.232.593.361.077.13.077.747-.176 1.459z"/>
-                      </svg>
-                    </div>
-                    <span className="font-bold text-white tracking-wide group-hover:text-[#25D366]">087894416915</span>
-                  </a>
-                  <a
-                    href="mailto:masjidjamisosrohadisewoyo@gmail.com"
-                    className="text-white/60 hover:text-white transition-colors font-medium"
-                  >
-                    masjidjamisosrohadisewoyo@gmail.com
-                  </a>
-                </div>
-              </div>
-
-              {/* Col 2 – Program */}
-              <div className="lg:pt-32">
-                <h4 className="text-white font-bold mb-5 text-[11px] tracking-[0.2em] uppercase">
-                  Program
-                </h4>
-                {["Baitullah", "Baitul Mal", "Baitul Muamalah", "Kajian Rutin", "Kelas Tahsin", "MJS Edukasi"].map(
-                  (l) => (
-                    <div key={l} className="mb-3">
-                      <a
-                        href="#"
-                        onClick={(e) => {
-                          if (l === "MJS Edukasi") {
-                            e.preventDefault();
-                            setCurrentView("mjs-edukasi");
-                            window.scrollTo({ top: 0, behavior: "smooth" });
-                          }
-                        }}
-                        className="text-white/45 text-sm hover:text-[#C89B3C] transition-colors duration-200"
-                      >
-                        {l}
-                      </a>
-                    </div>
-                  )
-                )}
-              </div>
-
-              {/* Col 3 – Tentang */}
-              <div className="lg:pt-32">
-                <h4 className="text-white font-bold mb-5 text-[11px] tracking-[0.2em] uppercase">
-                  Tentang
-                </h4>
-                {["Story Kami", "Tim & Pengurus", "Laporan Keuangan", "Kemitraan", "Kontak"].map(
-                  (l) => (
-                    <div key={l} className="mb-3">
-                      <a
-                        href="#"
-                        className="text-white/45 text-sm hover:text-[#C89B3C] transition-colors duration-200"
-                      >
-                        {l}
-                      </a>
-                    </div>
-                  )
-                )}
-              </div>
-
-              {/* Col 4 – CTA */}
-              <div className="lg:pt-32">
-                <h4
-                  className="text-white font-bold text-2xl leading-tight mb-4"
-                  style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                >
-                  Mari Bersama Membangun Peradaban
-                </h4>
-                <p className="text-white/45 text-sm mb-6 leading-relaxed">
-                  Setiap kebaikan yang Anda semai hari ini akan terus berbuah untuk generasi
-                  mendatang.
-                </p>
-                <button
-                  onClick={() => openDonation()}
-                  className="w-full bg-[#C89B3C] hover:bg-[#b5882e] text-white font-bold py-3.5 rounded-full transition-all duration-300 text-sm tracking-widest uppercase shadow-lg shadow-[#C89B3C]/20 cursor-pointer"
-                >
-                  Donasi Sekarang
-                </button>
-              </div>
-            </div>
-
-            <div className="border-t border-white/10 pt-6 flex flex-col lg:flex-row justify-between items-center gap-3">
-              <p className="text-white/25 text-xs font-medium">
-                © 2026 Masjid Jami Sosrohadisewoyo. Hak cipta dilindungi. • Dibuat oleh{" "}
-                <a
-                  href="https://wa.me/628813224569"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-[#C89B3C] hover:underline font-semibold"
-                >
-                  Dadan Satria
-                </a>
-              </p>
-              <p className="text-white/18 text-xs">
-                Dibangun dengan niat tulus untuk kemaslahatan umat.
-              </p>
-            </div>
-          </div>
-        </footer>
-        )}
+        {/* ─────────────── FOOTER (semua view kecuali TPA & admin) ─────────────── */}
+        {currentView !== "tpa-mjs" && currentView !== "admin-tpa" && <SiteFooter onNavigate={navigateTo} />}
       </div>
     </>
   );
