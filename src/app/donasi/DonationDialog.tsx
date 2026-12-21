@@ -1,3 +1,4 @@
+import { copyText } from "../../lib/clipboard";
 import { useEffect, useId, useRef, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ArrowLeft, Check, Copy, MessageCircle, X } from "lucide-react";
@@ -67,13 +68,7 @@ export function DonationDialog({ open, onOpenChange, initialPurposeId, initialAm
 
   const copyNumber = async () => {
     if (!account?.accountNo) return;
-    try {
-      if (!navigator.clipboard?.writeText) throw new Error("clipboard tidak tersedia");
-      await navigator.clipboard.writeText(account.accountNo);
-      setCopyState("copied");
-    } catch {
-      setCopyState("manual");
-    }
+    setCopyState((await copyText(account.accountNo)) ? "copied" : "manual");
   };
 
   const confirmWhatsApp = () => {
