@@ -376,6 +376,126 @@
   }
 }
 
+/* ── Navbar balok jati ── */
+.mjs-calm .calm-brand:focus-visible,
+.mjs-calm .calm-nav-link:focus-visible,
+.mjs-calm .calm-nav-menu:focus-visible {
+  outline-color: var(--calm-accent);
+}
+.mjs-calm .calm-nav-link {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border-radius: var(--calm-radius);
+  color: var(--calm-on-teak);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  transition: background-color var(--calm-dur-short) var(--calm-ease);
+}
+.mjs-calm .calm-nav-link:hover,
+.mjs-calm .calm-nav-link[aria-expanded="true"] {
+  background: rgb(255 255 255 / 0.1);
+}
+.mjs-calm .calm-btn-nav {
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  font-size: var(--calm-step-0);
+}
+.mjs-calm .calm-nav-panel {
+  position: absolute;
+  top: calc(100% + 1.125rem);
+  left: 0;
+  width: 18.5rem;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 0.5rem;
+  background: var(--calm-surface);
+  border: 1px solid var(--calm-line);
+  border-top: 3px solid var(--calm-accent);
+  border-radius: 0 0 var(--calm-radius) var(--calm-radius);
+  color: var(--calm-ink);
+  animation: calm-drop var(--calm-dur-short) var(--calm-ease) both;
+}
+@keyframes calm-drop {
+  from { opacity: 0; translate: 0 -6px; }
+}
+.mjs-calm .calm-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  text-align: left;
+  font-size: var(--calm-step--1);
+  font-weight: 700;
+  color: var(--calm-ink);
+}
+.mjs-calm .calm-nav-item:hover {
+  background: #f4ecdc;
+}
+.mjs-calm .calm-nav-item[aria-disabled] {
+  color: var(--calm-ink-muted);
+  cursor: default;
+}
+.mjs-calm .calm-nav-item[aria-disabled]:hover {
+  background: transparent;
+}
+.mjs-calm .calm-nav-badge {
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--calm-teak);
+}
+.mjs-calm .calm-nav-menu {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0 1rem;
+  border: 1.5px solid rgb(241 230 212 / 0.5);
+  border-radius: var(--calm-radius);
+  color: var(--calm-on-teak);
+  font-weight: 700;
+}
+.mjs-calm .calm-nav-mobile {
+  position: fixed;
+  inset: calc(4rem + 3px) 0 0 0;
+  overflow-y: auto;
+  padding: 0.5rem 1rem 2rem;
+  background: var(--calm-bg);
+  color: var(--calm-ink);
+  animation: calm-fade var(--calm-dur-short) var(--calm-ease) both;
+}
+.mjs-calm .calm-nav-mobile-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 3.5rem;
+  font-family: var(--calm-font-display);
+  font-size: var(--calm-step-1);
+  font-weight: 700;
+  text-align: left;
+}
+/* Tombol dan panel HP hilang di desktop (aturan .mjs-calm lebih kuat dari lg:hidden) */
+@media (min-width: 1024px) {
+  .mjs-calm .calm-nav-menu,
+  .mjs-calm .calm-nav-mobile {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mjs-calm .calm-nav-panel,
+  .mjs-calm .calm-nav-mobile {
+    animation: none;
+  }
+}
+
 @theme inline {
   --color-calm-bg: var(--calm-bg);
   --color-calm-surface: var(--calm-surface);

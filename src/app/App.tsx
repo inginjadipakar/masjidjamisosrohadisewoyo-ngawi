@@ -4,14 +4,12 @@ import TpaProfilePage from "./components/tpa/TpaProfilePage";
 import TpaAdminPortal from "./components/tpa/TpaAdminPortal";
 import { useDonation } from "./donasi/DonationContext";
 import { ZakatPage } from "./zakat/ZakatPage";
+import { Navbar } from "./home/Navbar";
+import type { NavTarget } from "./home/navigation";
 import type { DonationPurposeId } from "../data/donasi";
 
 /* ── Ticker & Floating Waterfall animation injected once ── */
 const tickerStyle = `
-  @keyframes ticker {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
-  }
   @keyframes pillarGlow {
     0%, 100% { transform: scale(1); opacity: 0.45; }
     50% { transform: scale(1.08); opacity: 0.75; }
@@ -20,7 +18,6 @@ const tickerStyle = `
     0% { transform: translateY(0); }
     100% { transform: translateY(-50%); }
   }
-  .animate-ticker { animation: ticker 55s linear infinite; }
   .font-display { font-family: 'Playfair Display', Georgia, serif; }
   .font-sans { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
   .animate-pillar-glow { animation: pillarGlow 4.2s ease-in-out infinite; }
@@ -66,82 +63,7 @@ const heroSlides = [
   },
 ];
 
-interface DropdownItem {
-  title: string;
-  badge?: string;
-  hasSubmenu?: boolean;
-}
 
-interface NavLinkItem {
-  label: string;
-  hasDropdown: boolean;
-  dropdownItems?: DropdownItem[];
-}
-
-const navLinks: NavLinkItem[] = [
-  {
-    label: "Baitullah",
-    hasDropdown: true,
-    dropdownItems: [
-      { title: "ATM Beras" },
-      { title: "Perawatan Masjid" },
-      { title: "Program Santunan Yatim" },
-      { title: "Jumat Bahagia" },
-      { title: "Subuh Berkah" },
-      { title: "Event Hari Besar Islam", badge: "Segera Dibuka" },
-      { title: "Kajian Rutin Malam Senin" },
-      { title: "Kajian Akhwat" },
-      { title: "Ngaji Kamis Malam" },
-      { title: "Pengajian Tahsin Lansia" },
-      { title: "Pengajian Tahsin Anak-anak" },
-    ],
-  },
-  {
-    label: "Baitul Mal",
-    hasDropdown: true,
-    dropdownItems: [
-      { title: "Kalkulator Zakat" },
-      { title: "BMT", badge: "Segera Dibuka" },
-    ],
-  },
-  {
-    label: "Baitul Muamalah",
-    hasDropdown: true,
-    dropdownItems: [
-      { title: "Kelas Tahsin Online" },
-      { title: "Karantina Tahfidz Qur'an", badge: "Segera Dibuka" },
-      { title: "Bazar Meriah" },
-      { title: "Sewa Ruangan" },
-      { title: "Wedding Organizer", hasSubmenu: true },
-      { title: "Ngawi Tekno" },
-      { title: "Program Umrah & Haji" },
-      { title: "Ebook" },
-    ],
-  },
-  {
-    label: "MJS Edukasi",
-    hasDropdown: true,
-    dropdownItems: [
-      { title: "TPA MJS QUR'ANIC TECH", badge: "Pendaftaran Dibuka" },
-      { title: "MJS Edukasi — Overview" },
-      { title: "Sains (Fisika & Matematika)" },
-      { title: "Digital & AI" },
-      { title: "Kesehatan (Health Talk)" },
-      { title: "Bisnis & Sales" },
-    ],
-  },
-];
-
-const tickerItems = [
-  "Wedding Islami",
-  "Kelas Tahsin Online",
-  "Kolaborasi",
-  "Sewa Aula",
-  "Pelatihan Wirausaha",
-  "Santunan Anak Yatim",
-  "ATM Beras",
-  "Kajian Rutin",
-];
 
 const pillarSlides = [
   {
@@ -682,8 +604,6 @@ export default function App() {
   const [heroSlide, setHeroSlide] = useState(0);
   const [activePillar, setActivePillar] = useState(0);
   const [activeAccordion, setActiveAccordion] = useState(1);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [donationType, setDonationType] = useState<"bulanan" | "sekali">("bulanan");
   const [selectedNominal, setSelectedNominal] = useState(50000);
   const [customNominal, setCustomNominal] = useState("");
@@ -701,10 +621,7 @@ export default function App() {
 
 
 
-  const [activeMobileDropdown, setActiveMobileDropdown] = useState<string | null>(null);
   const [currentView, setCurrentView] = useState<"home" | "sewa-ruangan" | "mjs-edukasi" | "wedding-organizer" | "tpa-mjs" | "admin-tpa" | "zakat">("home");
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isLightNavbar, setIsLightNavbar] = useState(false);
 
   // Listener untuk URL Hash / Query (Akses Rahasia Admin Portal & Halaman TPA)
   useEffect(() => {
@@ -746,44 +663,26 @@ export default function App() {
     }
   }, [currentView]);
 
-  const openZakatPage = () => {
-    setCurrentView("zakat");
-    history.replaceState(null, "", "#zakat");
+  // Navigasi bersama (navbar, footer, beranda). Pilar menunggu beranda dirender dulu.
+  const [pendingPillar, setPendingPillar] = useState<number | null>(null);
+  const navigateTo = (t: NavTarget) => {
+    if (t.kind === "none") return;
+    if (t.kind === "view") {
+      setCurrentView(t.view);
+      if (t.hash) history.replaceState(null, "", `#${t.hash}`);
+      else if (window.location.hash) history.replaceState(null, "", window.location.pathname + window.location.search);
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    setCurrentView("home");
+    setPendingPillar(t.index);
+  };
+  const goHome = () => {
+    setCurrentView("home");
+    if (window.location.hash) history.replaceState(null, "", window.location.pathname + window.location.search);
     window.scrollTo({ top: 0 });
   };
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollY = window.scrollY;
-      setIsScrolled(scrollY > 20);
-
-      if (currentView === "sewa-ruangan" || currentView === "wedding-organizer" || currentView === "tpa-mjs" || currentView === "admin-tpa" || currentView === "zakat") {
-        setIsLightNavbar(true);
-        return;
-      }
-
-      const lightSectionIds = ["story-section", "program-section", "berita-section", "cta-section"];
-      let lightActive = false;
-      const navbarThreshold = 80;
-
-      for (const id of lightSectionIds) {
-        const el = document.getElementById(id);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= navbarThreshold && rect.bottom >= navbarThreshold) {
-            lightActive = true;
-            break;
-          }
-        }
-      }
-
-      setIsLightNavbar(lightActive);
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [currentView]);
 
   const handleRoomBooking = (roomName?: string) => {
     const phone = "6287894416915";
@@ -803,6 +702,13 @@ export default function App() {
   const currentSlide = heroSlides[heroSlide];
   const activeAccordionItem =
     accordionItems.find((i) => i.id === activeAccordion) || accordionItems[0];
+
+  useEffect(() => {
+    if (currentView !== "home" || pendingPillar === null) return;
+    const idx = pendingPillar;
+    setPendingPillar(null);
+    handlePillarClick(idx);
+  }, [currentView, pendingPillar]);
 
   const handlePillarClick = (idx: number) => {
     if (scrollToPillarRef.current) {
@@ -852,246 +758,7 @@ export default function App() {
         style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
       >
         {/* ─────────────── NAVBAR ─────────────── */}
-        {currentView !== "tpa-mjs" && currentView !== "admin-tpa" && (
-        <nav
-          className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-            !isScrolled && currentView === "home"
-              ? "bg-transparent border-none shadow-none backdrop-blur-none"
-              : isLightNavbar
-              ? "bg-white/96 backdrop-blur-md shadow-md border-b border-slate-100"
-              : "bg-[#064E3B]/96 backdrop-blur-md shadow-xl border-b border-white/10"
-          }`}
-        >
-          <div className="max-w-[1400px] mx-auto px-6 lg:px-10 h-[72px] flex items-center justify-between">
-            {/* Logo */}
-            <div
-              className="flex items-center flex-shrink-0 cursor-pointer py-1"
-              onClick={() => {
-                setCurrentView("home");
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
-            >
-              <img
-                src={isLightNavbar ? "/media/image/logo2.png" : "/media/image/logo.png"}
-                alt="Masjid Jami Sosrohadisewoyo"
-                className="h-20 sm:h-24 lg:h-28 w-auto object-contain drop-shadow-2xl transition-transform duration-300 hover:scale-105"
-              />
-            </div>
-
-            {/* Center links with rich dropdowns */}
-            <div className="hidden lg:flex items-center gap-7">
-              {navLinks.map((link, idx) => (
-                <div key={link.label} className="relative group py-5">
-                  <button
-                    onClick={() => {
-                      setCurrentView("home");
-                      const el = document.getElementById("pilar-section");
-                      el?.scrollIntoView({ behavior: "smooth" });
-                      handlePillarClick(idx);
-                    }}
-                    className={`flex items-center gap-1.5 text-sm font-bold transition-colors duration-200 cursor-pointer ${
-                      isLightNavbar ? "text-[#C89B3C] hover:text-[#064E3B]" : "text-white/85 hover:text-white"
-                    }`}
-                  >
-                    <span>{link.label}</span>
-                    <ChevronDown size={14} className={`transition-transform duration-300 ${isLightNavbar ? "text-[#C89B3C]" : "opacity-70"} group-hover:rotate-180`} />
-                  </button>
-
-                  {/* Dropdown Menu Overlay Card */}
-                  {link.hasDropdown && link.dropdownItems && (
-                    <div className="absolute top-full left-0 -ml-2 w-64 opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto transition-all duration-250 z-50 pt-1">
-                      <div className="bg-white rounded-2xl p-2 shadow-[0_20px_50px_rgba(0,0,0,0.2)] border border-slate-100 flex flex-col gap-0.5 max-h-[75vh] overflow-y-auto">
-                        {link.dropdownItems.map((item, itemIdx) => (
-                          <div
-                            key={itemIdx}
-                            onClick={() => {
-                              if (item.badge === "Segera Dibuka") return;
-                              if (item.title === "Kalkulator Zakat") {
-                                openZakatPage();
-                                return;
-                              }
-                              if (item.title === "Sewa Ruangan") {
-                                setCurrentView("sewa-ruangan");
-                                window.scrollTo({ top: 0, behavior: "smooth" });
-                                return;
-                              }
-                              if (item.title === "Wedding Organizer") {
-                                setCurrentView("wedding-organizer");
-                                window.scrollTo({ top: 0, behavior: "smooth" });
-                                return;
-                              }
-                              if (item.title === "TPA MJS QUR'ANIC TECH") {
-                                setCurrentView("tpa-mjs");
-                                window.location.hash = "tpa-mjs";
-                                window.scrollTo({ top: 0, behavior: "smooth" });
-                                return;
-                              }
-                              if (item.title === "MJS Edukasi — Overview" || item.title === "Sains (Fisika & Matematika)" || item.title === "Digital & AI" || item.title === "Kesehatan (Health Talk)" || item.title === "Bisnis & Sales") {
-                                setCurrentView("mjs-edukasi");
-                                window.scrollTo({ top: 0, behavior: "smooth" });
-                                return;
-                              }
-                              setCurrentView("home");
-                              const el = document.getElementById("pilar-section");
-                              el?.scrollIntoView({ behavior: "smooth" });
-                              handlePillarClick(idx);
-                            }}
-                            className="group/item flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer"
-                          >
-                            <div className="flex flex-col">
-                              <span className="text-xs font-bold text-slate-700 group-hover/item:text-[#064E3B] transition-colors">
-                                {item.title}
-                              </span>
-                              {item.badge && (
-                                <span className="text-[10px] font-bold text-amber-600 mt-0.5">
-                                  {item.badge}
-                                </span>
-                              )}
-                            </div>
-                            {item.hasSubmenu && (
-                              <ChevronRight size={14} className="text-slate-400 group-hover/item:text-[#064E3B] transition-colors" />
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            {/* Right */}
-            <div className="hidden lg:flex items-center gap-5">
-              <button
-                onClick={() => {
-                  setCurrentView("home");
-                  const el = document.getElementById("story-section");
-                  el?.scrollIntoView({ behavior: "smooth" });
-                }}
-                className={`text-sm font-bold transition-colors cursor-pointer ${
-                  isLightNavbar ? "text-[#C89B3C] hover:text-[#064E3B]" : "text-white/65 hover:text-white"
-                }`}
-              >
-                Story
-              </button>
-              <button
-                onClick={() => {
-                  setCurrentView("home");
-                  const el = document.getElementById("program-section");
-                  el?.scrollIntoView({ behavior: "smooth" });
-                }}
-                className={`text-sm font-bold transition-colors cursor-pointer ${
-                  isLightNavbar ? "text-[#C89B3C] hover:text-[#064E3B]" : "text-white/65 hover:text-white"
-                }`}
-              >
-                Menjadi Bagian
-              </button>
-              <button
-                onClick={() => openDonation()}
-                className="bg-[#C89B3C] hover:bg-[#b5882e] text-white text-sm font-bold px-5 py-2.5 rounded-full transition-all duration-300 hover:shadow-lg hover:shadow-[#C89B3C]/30 tracking-wide cursor-pointer"
-              >
-                DONASI
-              </button>
-            </div>
-
-            {/* Mobile hamburger */}
-            <button
-              className={`lg:hidden p-2 ${isLightNavbar ? "text-[#C89B3C]" : "text-white"}`}
-              onClick={() => setMenuOpen(!menuOpen)}
-            >
-              {menuOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
-          </div>
-
-          {menuOpen && (
-            <div className={`lg:hidden border-t px-6 py-5 flex flex-col gap-3 max-h-[80vh] overflow-y-auto ${
-              isLightNavbar ? "bg-white border-slate-100 shadow-xl" : "bg-[#064E3B] border-white/10"
-            }`}>
-              {navLinks.map((link, idx) => {
-                const isExpanded = activeMobileDropdown === link.label;
-                return (
-                  <div key={link.label} className={`flex flex-col border-b pb-2 ${isLightNavbar ? "border-slate-100" : "border-white/10"}`}>
-                    <div
-                      onClick={() => {
-                        setActiveMobileDropdown(isExpanded ? null : link.label);
-                      }}
-                      className={`flex items-center justify-between py-1.5 text-base font-bold cursor-pointer ${
-                        isLightNavbar ? "text-[#C89B3C]" : "text-white"
-                      }`}
-                    >
-                      <span>{link.label}</span>
-                      <ChevronDown
-                        size={16}
-                        className={`transition-transform duration-300 ${isExpanded ? "rotate-180 text-[#C89B3C]" : isLightNavbar ? "text-[#C89B3C]/70" : "opacity-60"}`}
-                      />
-                    </div>
-
-                    {isExpanded && link.dropdownItems && (
-                      <div className="pl-3 py-2 flex flex-col gap-2 border-l-2 border-[#C89B3C]/50 my-1 bg-black/15 rounded-r-xl">
-                        {link.dropdownItems.map((item, itemIdx) => (
-                          <div
-                            key={itemIdx}
-                            onClick={() => {
-                              setMenuOpen(false);
-                              if (item.badge === "Segera Dibuka") return;
-                              if (item.title === "Kalkulator Zakat") {
-                                openZakatPage();
-                                return;
-                              }
-                              if (item.title === "Sewa Ruangan") {
-                                setCurrentView("sewa-ruangan");
-                                window.scrollTo({ top: 0, behavior: "smooth" });
-                                return;
-                              }
-                              if (item.title === "Wedding Organizer") {
-                                setCurrentView("wedding-organizer");
-                                window.scrollTo({ top: 0, behavior: "smooth" });
-                                return;
-                              }
-                              if (item.title === "TPA MJS QUR'ANIC TECH") {
-                                setCurrentView("tpa-mjs");
-                                window.location.hash = "tpa-mjs";
-                                window.scrollTo({ top: 0, behavior: "smooth" });
-                                return;
-                              }
-                              if (item.title === "MJS Edukasi — Overview" || item.title === "Sains (Fisika & Matematika)" || item.title === "Digital & AI" || item.title === "Kesehatan (Health Talk)" || item.title === "Bisnis & Sales") {
-                                setCurrentView("mjs-edukasi");
-                                window.scrollTo({ top: 0, behavior: "smooth" });
-                                return;
-                              }
-                              setCurrentView("home");
-                              const el = document.getElementById("pilar-section");
-                              el?.scrollIntoView({ behavior: "smooth" });
-                              handlePillarClick(idx);
-                            }}
-                            className="flex items-center justify-between py-1.5 px-2.5 rounded-lg hover:bg-white/10 cursor-pointer"
-                          >
-                            <span className="text-xs font-semibold text-white/90">{item.title}</span>
-                            {item.badge && (
-                              <span className="text-[9px] font-bold text-amber-300 bg-amber-400/20 px-2 py-0.5 rounded-full border border-amber-300/30">
-                                {item.badge}
-                              </span>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-              <button
-                onClick={() => {
-                  setMenuOpen(false);
-                  openDonation();
-                }}
-                className="bg-[#C89B3C] text-white font-bold py-3 rounded-full mt-2 tracking-wide cursor-pointer"
-              >
-                DONASI SEKARANG
-              </button>
-            </div>
-          )}
-        </nav>
-        )}
+        {currentView !== "tpa-mjs" && currentView !== "admin-tpa" && <Navbar onNavigate={navigateTo} onHome={goHome} />}
 
         {/* ─────────────── TPA MJS QUR'ANIC TECH OR ADMIN OR SEWA RUANGAN OR HOME ─────────────── */}
         {currentView === "admin-tpa" ? (
@@ -2695,7 +2362,7 @@ export default function App() {
           </div>
         ) : (
           <>
-        <section className="relative h-screen min-h-[700px] overflow-hidden">
+        <section className="relative h-screen min-h-[700px] overflow-hidden mt-[67px] lg:mt-[87px]">
           {heroSlides.map((slide, i) => (
             <div
               key={slide.id}
@@ -2716,20 +2383,6 @@ export default function App() {
             </div>
           ))}
 
-          {/* Ticker — hanya di hero, tidak ikut scroll navbar */}
-          <div className="absolute top-[90px] lg:top-[100px] left-0 right-0 z-20 bg-[#C89B3C] h-9 flex items-center overflow-hidden">
-            <div className="flex animate-ticker whitespace-nowrap">
-              {[...tickerItems, ...tickerItems, ...tickerItems, ...tickerItems].map((item, i) => (
-                <span
-                  key={i}
-                  className="text-white text-[11px] font-bold tracking-[0.18em] uppercase mx-7"
-                >
-                  {item}
-                  <span className="opacity-40 mx-3">◆</span>
-                </span>
-              ))}
-            </div>
-          </div>
 
           {/* Floating News Card — absolute center-right, tidak terpotong */}
           <div className="hidden lg:block absolute right-10 top-1/2 -translate-y-1/2 z-20">

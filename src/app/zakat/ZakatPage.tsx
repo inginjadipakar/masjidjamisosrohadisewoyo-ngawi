@@ -386,7 +386,7 @@ export function ZakatPage({ onBack }: { onBack: () => void }) {
   });
 
   return (
-    <div className="mjs-calm min-h-screen bg-calm-bg pt-[72px]">
+    <div className="mjs-calm min-h-screen bg-calm-bg pt-[67px] lg:pt-[87px]">
       <div className="mx-auto max-w-[1160px] px-5 pb-24 pt-10 sm:px-8 lg:pt-14">
         <button type="button" onClick={onBack} className="calm-btn-quiet">
           <ArrowLeft aria-hidden className="size-5" />
