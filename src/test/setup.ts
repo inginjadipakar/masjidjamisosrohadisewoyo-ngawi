@@ -31,3 +31,10 @@ if (!("IntersectionObserver" in window)) {
 if (!Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = function () {};
 }
+
+// Ticker GSAP memakai requestAnimationFrame; hentikan sebelum jsdom dibongkar
+// supaya tidak ada panggilan rAF setelah lingkungan tes hilang.
+import gsap from "gsap";
+afterAll(() => {
+  gsap.ticker.sleep();
+});

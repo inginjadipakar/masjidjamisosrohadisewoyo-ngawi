@@ -1,45 +1,19 @@
 import { useState, useEffect, useRef } from "react";
-import { Menu, X, ChevronDown, ChevronRight, ChevronLeft, ArrowRight, BookOpen, Users, Heart, Star, Wheat, Gift, Gem, Monitor, Handshake, ShoppingBag, Home, RefreshCw, Copy, Check, ShieldCheck, Sparkles, HandHeart, GraduationCap } from "lucide-react";
+import { ChevronLeft, ArrowRight, BookOpen, Users, Heart, Star, Check, Sparkles, HandHeart, GraduationCap } from "lucide-react";
 import TpaProfilePage from "./components/tpa/TpaProfilePage";
 import TpaAdminPortal from "./components/tpa/TpaAdminPortal";
-import { useDonation } from "./donasi/DonationContext";
 import { ZakatPage } from "./zakat/ZakatPage";
 import { Navbar } from "./home/Navbar";
-import { HomeFrame } from "./home/HomeFrame";
-import { HeroSection } from "./home/sections/HeroSection";
-import { StorySection } from "./home/sections/StorySection";
-import { PillarsSection } from "./home/sections/PillarsSection";
-import { ActivitiesSection } from "./home/sections/ActivitiesSection";
-import { InviteSection } from "./home/sections/InviteSection";
-import { GivingSection } from "./home/sections/GivingSection";
-import { NewsSection } from "./home/sections/NewsSection";
-import { ClosingSection } from "./home/sections/ClosingSection";
+import { HomePage } from "./home/HomePage";
 import { SiteFooter } from "./home/SiteFooter";
 import type { NavTarget } from "./home/navigation";
 
-/* ── Ticker & Floating Waterfall animation injected once ── */
-const tickerStyle = `
-  @keyframes pillarGlow {
-    0%, 100% { transform: scale(1); opacity: 0.45; }
-    50% { transform: scale(1.08); opacity: 0.75; }
-  }
-  @keyframes floatUp {
-    0% { transform: translateY(0); }
-    100% { transform: translateY(-50%); }
-  }
-  .font-display { font-family: 'Playfair Display', Georgia, serif; }
+/* Huruf view lama (wedding, sewa, edukasi) */
+const legacyFontStyle = `
   .font-sans { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
-  .animate-pillar-glow { animation: pillarGlow 4.2s ease-in-out infinite; }
-  .animate-float-slow { animation: floatUp 34s linear infinite; }
-  .animate-float-medium { animation: floatUp 26s linear infinite; }
-  .animate-float-fast { animation: floatUp 20s linear infinite; }
 `;
 
-/* ── Data ── */
-
-
 export default function App() {
-  const { openDonation } = useDonation();
 
 
 
@@ -132,7 +106,7 @@ export default function App() {
 
   return (
     <>
-      <style>{tickerStyle}</style>
+      <style>{legacyFontStyle}</style>
 
 
       <div
@@ -1743,21 +1717,7 @@ export default function App() {
             </div>
           </div>
         ) : (
-          <HomeFrame>
-        <div className="h-[67px] lg:h-[87px]" aria-hidden />
-        <HeroSection onExplore={() => document.getElementById("story-section")?.scrollIntoView({ behavior: "smooth" })} />
-
-        <StorySection onShowPillars={() => document.getElementById("pilar-section")?.scrollIntoView({ behavior: "smooth" })} />
-        <PillarsSection onNavigate={navigateTo} />
-
-        <ActivitiesSection onNavigate={navigateTo} />
-        <InviteSection />
-
-        <GivingSection onNavigate={navigateTo} />
-
-        <NewsSection />
-        <ClosingSection />
-        </HomeFrame>
+          <HomePage onNavigate={navigateTo} />
         )}
 
         {/* ─────────────── FOOTER (semua view kecuali TPA & admin) ─────────────── */}

@@ -1,0 +1,55 @@
+import { act, render } from "@testing-library/react";
+import { DonationProvider } from "../donasi/DonationContext";
+import { HomePage } from "./HomePage";
+
+function mockMotion(reduce: boolean) {
+  vi.spyOn(window, "matchMedia").mockImplementation((query: string) => ({
+    matches: reduce ? query.includes(": reduce") : query.includes("no-preference"),
+    media: query,
+    onchange: null,
+    addListener: () => {},
+    removeListener: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    dispatchEvent: () => false,
+  }));
+}
+afterEach(() => vi.restoreAllMocks());
+
+const renderHome = () =>
+  render(
+    <DonationProvider>
+      <HomePage onNavigate={() => {}} />
+    </DonationProvider>
+  );
+
+test("beranda bebas klaim angka dan foto stok", () => {
+  const { container } = renderHome();
+  expect(container.textContent).not.toMatch(/1\.000|seribu|ribuan/i);
+  for (const img of container.querySelectorAll("img")) expect(img.getAttribute("src")).not.toMatch(/unsplash|^https?:/);
+});
+
+test("tidak ada foto yang dipakai dua kali di beranda", () => {
+  const { container } = renderHome();
+  const srcs = [...container.querySelectorAll("img")].map((i) => i.getAttribute("src"));
+  expect(new Set(srcs).size).toBe(srcs.length);
+});
+
+test("reduced motion: tidak ada elemen yang tertinggal tersembunyi", async () => {
+  mockMotion(true);
+  const { container } = renderHome();
+  await act(async () => {});
+  const hidden = [...container.querySelectorAll<HTMLElement>("*")].filter(
+    (el) => el.style.opacity === "0" || el.style.clipPath.includes("100%") || el.style.visibility === "hidden"
+  );
+  expect(hidden).toEqual([]);
+  expect(container.querySelector<HTMLElement>(".calm-saka-inlay")!.style.transform).toBe("");
+});
+
+test("urutan section sesuai cerita", () => {
+  const { container } = renderHome();
+  const ids = [...container.querySelectorAll("section[id]")].map((s) => s.id);
+  expect(ids).toEqual(["story-section", "pilar-section", "program-section", "cta-section", "donasi-section", "berita-section"]);
+  expect(container.querySelector("h1")).not.toBeNull();
+  expect(container.querySelectorAll("h1")).toHaveLength(1);
+});
