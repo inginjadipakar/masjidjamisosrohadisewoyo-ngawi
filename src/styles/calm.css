@@ -521,6 +521,152 @@
   }
 }
 
+/* ── Teks bersama section beranda ── */
+.mjs-calm .calm-h2 {
+  font-family: var(--calm-font-display);
+  font-weight: 700;
+  font-size: var(--calm-step-4);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.mjs-calm .calm-prose {
+  max-width: 62ch;
+  margin-top: 1.25rem;
+  font-size: var(--calm-step-0);
+  line-height: 1.7;
+}
+.mjs-calm .calm-section {
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: clamp(4rem, 9vw, 7.5rem) 1.25rem;
+}
+@media (min-width: 1024px) {
+  .mjs-calm .calm-section {
+    padding-inline: clamp(2rem, 5vw, 6rem);
+  }
+}
+/* Sambungan kayu antar section: garis tipis selebar dinding */
+.mjs-calm .calm-joint {
+  border-top: 1px solid var(--calm-line);
+}
+
+/* ── Story ── */
+.mjs-calm .calm-story {
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: clamp(4rem, 9vw, 7.5rem) 1.25rem;
+  border-top: 1px solid var(--calm-line);
+}
+@media (min-width: 1024px) {
+  .mjs-calm .calm-story {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(3rem, 5vw, 6rem);
+    padding-inline: clamp(2rem, 5vw, 6rem);
+  }
+}
+.mjs-calm .calm-story-video {
+  aspect-ratio: 4 / 3;
+}
+
+/* ── Tiga pilar: bertumpuk vertikal, foto dan teks bergantian ── */
+.mjs-calm .calm-pillars {
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: 0 1.25rem clamp(4rem, 9vw, 7.5rem);
+}
+@media (min-width: 1024px) {
+  .mjs-calm .calm-pillars {
+    padding-inline: clamp(2rem, 5vw, 6rem);
+  }
+}
+.mjs-calm .calm-pillar {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+  padding-block: clamp(3rem, 6vw, 5rem);
+  border-top: 1px solid var(--calm-line);
+  scroll-margin-top: 88px;
+}
+@media (min-width: 1024px) {
+  .mjs-calm .calm-pillar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(3rem, 5vw, 6rem);
+  }
+  .mjs-calm .calm-pillar[data-flip] .calm-pillar-photo {
+    order: 2;
+  }
+}
+.mjs-calm .calm-pillar-photo {
+  aspect-ratio: 4 / 3;
+}
+.mjs-calm .calm-pillar-name {
+  font-family: var(--calm-font-display);
+  font-weight: 700;
+  font-size: var(--calm-step-4);
+  line-height: 1.05;
+  color: var(--calm-teak-dark);
+}
+.mjs-calm .calm-pillar-sub {
+  margin-top: 0.75rem;
+  font-family: var(--calm-font-display);
+  font-weight: 600;
+  font-size: var(--calm-step-2);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.mjs-calm .calm-pillar-desc {
+  margin-top: 1rem;
+  max-width: 54ch;
+  line-height: 1.7;
+}
+.mjs-calm .calm-pillar-programs {
+  display: grid;
+  gap: 0.25rem 1.5rem;
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--calm-line);
+}
+@media (min-width: 30rem) {
+  .mjs-calm .calm-pillar-programs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.mjs-calm .calm-program {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  font-weight: 700;
+  text-align: left;
+}
+.mjs-calm .calm-program-icon {
+  width: 1.375rem;
+  height: 1.375rem;
+  flex: none;
+  color: var(--calm-teak-light);
+  stroke-width: 1.75;
+}
+.mjs-calm .calm-program-link {
+  color: var(--calm-teak-dark);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+  text-decoration-color: var(--calm-accent);
+}
+.mjs-calm .calm-program-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 400;
+  color: var(--calm-ink-muted);
+  font-size: var(--calm-step--1);
+}
+
 /* ── Navbar balok jati ── */
 .mjs-calm .calm-brand:focus-visible,
 .mjs-calm .calm-nav-link:focus-visible,

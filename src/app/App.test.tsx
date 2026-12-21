@@ -11,7 +11,11 @@ test("dari view wedding, memilih ATM Beras kembali ke beranda lalu menggulir ke 
   const scrolls: { pilarAda: boolean; top?: number }[] = [];
   const record = (top?: number) => scrolls.push({ pilarAda: !!document.getElementById("pilar-section"), top });
   const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(((arg: ScrollToOptions) => record(arg?.top)) as typeof window.scrollTo);
-  const intoView = vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(() => record());
+  const targets: string[] = [];
+  const intoView = vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(function (this: Element) {
+    targets.push(this.id);
+    record();
+  });
   render(
     <DonationProvider>
       <App />
@@ -30,6 +34,8 @@ test("dari view wedding, memilih ATM Beras kembali ke beranda lalu menggulir ke 
   expect(document.getElementById("pilar-section")).not.toBeNull();
   expect(scrolls.length).toBeGreaterThan(0);
   expect(scrolls.every((c) => c.pilarAda)).toBe(true);
+  // ATM Beras ada di grup Baitullah → pilar pertama.
+  expect(targets).toContain("pilar-0");
   scrollTo.mockRestore();
   intoView.mockRestore();
 });
