@@ -23,9 +23,6 @@ export interface TpaRegistration {
 
 const STORAGE_KEY = "mjs_tpa_registrations_v1";
 const CLOUD_API_PATH = "/api/registrations";
-const UPSTASH_REST_URL = "https://glad-honeybee-171670.upstash.io";
-const UPSTASH_TOKEN = "gQAAAAAAAp6WAAIgcDIwMGM0YWMxNjcyY2E0ODk2YTM0NWJmMDcwOGYyYWIyNg";
-const REDIS_KEY = "mjs:tpa:registrations_v1";
 
 // Mock data awal kosong (tanpa data dummy)
 export const INITIAL_SEED_DATA: TpaRegistration[] = [];
@@ -129,41 +126,75 @@ export function deleteTpaPermanently(id: string): TpaRegistration[] {
 
 /* ──────────────────────────────────────────────────────────
    2. CLOUD PERSISTENCE LAYER (ASYNC / RESILIENT)
-   Mendukung: Vercel Serverless API (/api/registrations)
-   dengan direct REST fallback & LocalStorage safety net
+   Semua akses cloud lewat Vercel Serverless API (/api/registrations).
+   Kredensial Upstash hanya ada di environment server, tidak di browser.
+   Bila API tidak terjangkau, LocalStorage menjadi safety net.
    ────────────────────────────────────────────────────────── */
 
-// Helper Direct Fallback ke Upstash Redis REST
-async function directUpstashGet(): Promise<TpaRegistration[] | null> {
-  try {
-    const res = await fetch(`${UPSTASH_REST_URL}/get/${encodeURIComponent(REDIS_KEY)}`, {
-      headers: { Authorization: `Bearer ${UPSTASH_TOKEN}` },
-    });
-    if (!res.ok) return null;
-    const json = await res.json();
-    if (!json.result) return null;
-    return typeof json.result === "string" ? JSON.parse(json.result) : json.result;
-  } catch (e) {
-    console.warn("Direct Upstash GET failed:", e);
-    return null;
+/* ── Sesi admin ──
+   Token sesi didapat dari login di server dan dikirim di setiap
+   permintaan admin. Server menolak (401) bila token hilang/kedaluwarsa. */
+const ADMIN_TOKEN_KEY = "tpa_admin_token";
+
+export class AdminAuthError extends Error {
+  constructor() {
+    super("Sesi admin berakhir. Silakan masuk kembali.");
+    this.name = "AdminAuthError";
   }
 }
 
-async function directUpstashSet(items: TpaRegistration[]): Promise<boolean> {
+export function getAdminToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return sessionStorage.getItem(ADMIN_TOKEN_KEY);
+}
+
+export function clearAdminToken(): void {
+  if (typeof window === "undefined") return;
+  sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+}
+
+export async function adminLogin(
+  username: string,
+  password: string
+): Promise<{ ok: boolean; error?: string }> {
   try {
-    const res = await fetch(`${UPSTASH_REST_URL}/set/${encodeURIComponent(REDIS_KEY)}`, {
+    const res = await fetch(`${CLOUD_API_PATH}?action=login`, {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${UPSTASH_TOKEN}`,
-        "Content-Type": "text/plain",
-      },
-      body: JSON.stringify(items),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password }),
     });
-    return res.ok;
-  } catch (e) {
-    console.warn("Direct Upstash SET failed:", e);
-    return false;
+    const json = await res.json().catch(() => ({}));
+    if (res.ok && json.success && typeof json.token === "string") {
+      sessionStorage.setItem(ADMIN_TOKEN_KEY, json.token);
+      return { ok: true };
+    }
+    return { ok: false, error: json.error || "Nama pengguna atau kata sandi salah." };
+  } catch {
+    return { ok: false, error: "Tidak dapat terhubung ke server. Periksa koneksi internet." };
   }
+}
+
+async function adminFetch(input: string, init: RequestInit = {}): Promise<Response> {
+  const token = getAdminToken();
+  if (!token) throw new AdminAuthError();
+  const res = await fetch(input, {
+    ...init,
+    headers: { ...(init.headers || {}), Authorization: `Bearer ${token}` },
+  });
+  if (res.status === 401) {
+    clearAdminToken();
+    throw new AdminAuthError();
+  }
+  return res;
+}
+
+async function apiReplaceAll(items: TpaRegistration[]): Promise<boolean> {
+  const res = await adminFetch(CLOUD_API_PATH, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(items),
+  });
+  return res.ok;
 }
 
 /**
@@ -175,8 +206,7 @@ export async function fetchTpaRegistrationsAsync(): Promise<{
   source: "cloud" | "cache";
 }> {
   try {
-    // 1. Coba lewat Vercel Serverless Function /api/registrations
-    const res = await fetch(CLOUD_API_PATH, {
+    const res = await adminFetch(CLOUD_API_PATH, {
       method: "GET",
       headers: { Accept: "application/json" },
     });
@@ -188,39 +218,25 @@ export async function fetchTpaRegistrationsAsync(): Promise<{
         return { data: json.data, source: "cloud" };
       }
     }
-  } catch {
-    // Abaikan dan lanjut ke direct cloud fallback
+  } catch (e) {
+    if (e instanceof AdminAuthError) throw e;
+    // Gangguan jaringan: lanjut ke fallback cache
   }
 
-  // 2. Direct Cloud Fallback (untuk dev server localhost atau bila serverless rewrite belum aktif)
-  const directData = await directUpstashGet();
-  if (directData && Array.isArray(directData)) {
-    updateLocalCache(directData);
-    return { data: directData, source: "cloud" };
-  }
-
-  // 3. Fallback aman ke Local Cache
   return { data: getTpaRegistrations(), source: "cache" };
 }
 
 /**
  * Menyimpan formulir pendaftaran baru ke Cloud API.
  * Data disimpan secara terpusat agar bisa dilihat oleh Admin di mana saja.
+ * Bila API gagal, data disimpan di cache lokal perangkat ini.
  */
 export async function saveTpaRegistrationAsync(
   data: Omit<TpaRegistration, "id" | "createdAt" | "status">
 ): Promise<TpaRegistration> {
   const current = getTpaRegistrations();
-  const nextId = generateNextRegistrationId(current);
-  const fallbackRecord: TpaRegistration = {
-    ...data,
-    id: nextId,
-    createdAt: new Date().toISOString(),
-    status: "Pending",
-  };
 
   try {
-    // 1. Coba Vercel API
     const res = await fetch(CLOUD_API_PATH, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -236,30 +252,26 @@ export async function saveTpaRegistrationAsync(
       }
     }
   } catch {
-    // Coba direct REST fallback
+    // Lanjut ke fallback cache
   }
 
-  // 2. Direct Cloud Fallback
-  const cloudList = (await directUpstashGet()) || current;
-  const directId = generateNextRegistrationId(cloudList);
-  const cloudRecord: TpaRegistration = {
+  const fallbackRecord: TpaRegistration = {
     ...data,
-    id: directId,
+    id: generateNextRegistrationId(current),
     createdAt: new Date().toISOString(),
     status: "Pending",
   };
-  const updatedList = [cloudRecord, ...cloudList];
-  await directUpstashSet(updatedList);
-  updateLocalCache(updatedList);
-  return cloudRecord;
+  updateLocalCache([fallbackRecord, ...current]);
+  return fallbackRecord;
 }
 
 /**
  * Membersihkan seluruh data pendaftaran (Reset database)
  */
 export async function clearAllRegistrationsAsync(): Promise<void> {
+  const ok = await apiReplaceAll([]);
+  if (!ok) throw new Error("Server menolak permintaan reset.");
   updateLocalCache([]);
-  await directUpstashSet([]);
 }
 
 /**
@@ -270,7 +282,7 @@ export async function updateTpaStatusAsync(
   newStatus: "Pending" | "ACC"
 ): Promise<TpaRegistration[]> {
   try {
-    const res = await fetch(CLOUD_API_PATH, {
+    const res = await adminFetch(CLOUD_API_PATH, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, status: newStatus }),
@@ -279,18 +291,16 @@ export async function updateTpaStatusAsync(
     if (res.ok) {
       const json = await res.json();
       if (json.success) {
-        // Refresh local cache
         const refreshed = await fetchTpaRegistrationsAsync();
         return refreshed.data;
       }
     }
-  } catch {
-    // Fallback
+  } catch (e) {
+    if (e instanceof AdminAuthError) throw e;
+    // Gangguan jaringan: lanjut ke fallback cache
   }
 
-  // Direct Cloud Fallback
-  const cloudList = (await directUpstashGet()) || getTpaRegistrations();
-  const updated = cloudList.map((item) =>
+  const updated = getTpaRegistrations().map((item) =>
     item.id === id
       ? {
           ...item,
@@ -299,7 +309,6 @@ export async function updateTpaStatusAsync(
         }
       : item
   );
-  await directUpstashSet(updated);
   updateLocalCache(updated);
   return updated;
 }
@@ -309,7 +318,7 @@ export async function updateTpaStatusAsync(
  */
 export async function deleteTpaPermanentlyAsync(id: string): Promise<TpaRegistration[]> {
   try {
-    const res = await fetch(`${CLOUD_API_PATH}?id=${encodeURIComponent(id)}`, {
+    const res = await adminFetch(`${CLOUD_API_PATH}?id=${encodeURIComponent(id)}`, {
       method: "DELETE",
     });
 
@@ -317,14 +326,12 @@ export async function deleteTpaPermanentlyAsync(id: string): Promise<TpaRegistra
       const refreshed = await fetchTpaRegistrationsAsync();
       return refreshed.data;
     }
-  } catch {
-    // Fallback
+  } catch (e) {
+    if (e instanceof AdminAuthError) throw e;
+    // Gangguan jaringan: lanjut ke fallback cache
   }
 
-  // Direct Cloud Fallback
-  const cloudList = (await directUpstashGet()) || getTpaRegistrations();
-  const updated = cloudList.filter((item) => item.id !== id);
-  await directUpstashSet(updated);
+  const updated = getTpaRegistrations().filter((item) => item.id !== id);
   updateLocalCache(updated);
   return updated;
 }
@@ -334,9 +341,9 @@ export async function deleteTpaPermanentlyAsync(id: string): Promise<TpaRegistra
  */
 export async function importTpaRegistrations(items: TpaRegistration[]): Promise<boolean> {
   if (!Array.isArray(items) || items.length === 0) return false;
-  updateLocalCache(items);
-  await directUpstashSet(items);
-  return true;
+  const ok = await apiReplaceAll(items);
+  if (ok) updateLocalCache(items);
+  return ok;
 }
 
 /**

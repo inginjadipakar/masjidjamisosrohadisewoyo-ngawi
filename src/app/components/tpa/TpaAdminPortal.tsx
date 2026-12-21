@@ -22,7 +22,6 @@ import {
   ArrowLeft,
   Calendar,
   MessageCircle,
-  KeyRound,
   MapPin,
   School,
   BookOpen,
@@ -48,6 +47,10 @@ import {
   deleteTpaPermanentlyAsync,
   clearAllRegistrationsAsync,
   importTpaRegistrations,
+  adminLogin,
+  getAdminToken,
+  clearAdminToken,
+  AdminAuthError,
   exportTpaToJson,
   exportTpaToCsv,
   exportTpaToPdf,
@@ -65,7 +68,7 @@ export default function TpaAdminPortal({
   // Auth state
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
-    return sessionStorage.getItem("tpa_admin_auth") === "true";
+    return Boolean(getAdminToken());
   });
 
   const [username, setUsername] = useState("");
@@ -147,6 +150,10 @@ export default function TpaAdminPortal({
         );
       }
     } catch (e) {
+      if (e instanceof AdminAuthError) {
+        endSession(e.message);
+        return;
+      }
       console.warn("Gagal sinkronisasi data cloud:", e);
       if (manualTrigger) {
         showToast("Gagal terhubung ke server cloud. Menggunakan data lokal.", "error");
@@ -186,40 +193,47 @@ export default function TpaAdminPortal({
     setLoginError("");
     setIsLoggingIn(true);
 
-    await new Promise((r) => setTimeout(r, 500));
-
-    const validUsernames = ["admin", "admin_tpa", "mjs", "dadan"];
-    const validPasswords = ["tpa2026", "mjs2026", "admin123"];
-
-    if (
-      validUsernames.includes(username.trim().toLowerCase()) &&
-      validPasswords.includes(password.trim())
-    ) {
-      sessionStorage.setItem("tpa_admin_auth", "true");
+    const result = await adminLogin(username, password);
+    if (result.ok) {
+      setPassword("");
       setIsAuthenticated(true);
-      loadData(true);
       showToast("Ahlan wa sahlan! Berhasil masuk ke Portal Admin TPA MJS.");
     } else {
-      setLoginError("Kredensial tidak valid. Gunakan tombol 'Isi Cepat' untuk akses demo.");
+      setLoginError(result.error || "Gagal masuk.");
     }
     setIsLoggingIn(false);
   };
 
-  const handleAutofillDemo = () => {
-    setUsername("admin");
-    setPassword("tpa2026");
-    setLoginError("");
-  };
-
   const handleLogout = () => {
-    sessionStorage.removeItem("tpa_admin_auth");
+    clearAdminToken();
     setIsAuthenticated(false);
     setUsername("");
     setPassword("");
   };
 
+  // Sesi habis/ditolak server: keluar dan minta login ulang
+  const endSession = (message: string) => {
+    handleLogout();
+    setLoginError(message);
+  };
+
+  const handleAdminError = (e: unknown, fallbackMsg: string) => {
+    if (e instanceof AdminAuthError) {
+      endSession(e.message);
+      return;
+    }
+    console.error(e);
+    showToast(fallbackMsg, "error");
+  };
+
   const handleStatusChange = async (id: string, newStatus: "Pending" | "ACC") => {
-    const updated = await updateTpaStatusAsync(id, newStatus);
+    let updated: TpaRegistration[];
+    try {
+      updated = await updateTpaStatusAsync(id, newStatus);
+    } catch (e) {
+      handleAdminError(e, "Gagal memperbarui status pendaftaran.");
+      return;
+    }
     setRegistrations(updated);
 
     if (selectedDetail && selectedDetail.id === id) {
@@ -244,7 +258,14 @@ export default function TpaAdminPortal({
     if (!deleteTarget) return;
     const id = deleteTarget.id;
     const nama = deleteTarget.namaLengkap;
-    const updated = await deleteTpaPermanentlyAsync(id);
+    let updated: TpaRegistration[];
+    try {
+      updated = await deleteTpaPermanentlyAsync(id);
+    } catch (e) {
+      setDeleteTarget(null);
+      handleAdminError(e, "Gagal menghapus data pendaftaran.");
+      return;
+    }
     setRegistrations(updated);
     setDeleteTarget(null);
 
@@ -262,8 +283,8 @@ export default function TpaAdminPortal({
       setIsResetConfirmOpen(false);
       showToast("Seluruh data dummy berhasil dihapus. Database kini bersih!", "success");
     } catch (e) {
-      console.error("Gagal reset:", e);
-      showToast("Gagal mengosongkan database.", "error");
+      setIsResetConfirmOpen(false);
+      handleAdminError(e, "Gagal mengosongkan database.");
     }
   };
 
@@ -329,8 +350,15 @@ export default function TpaAdminPortal({
         setIsImportModalOpen(false);
         setImportJsonText("");
         showToast(`Berhasil memulihkan ${parsed.length} data murid dari cadangan!`, "success");
+      } else {
+        showToast("Gagal menyimpan cadangan ke server.", "error");
       }
     } catch (e: any) {
+      if (e instanceof AdminAuthError) {
+        setIsImportModalOpen(false);
+        endSession(e.message);
+        return;
+      }
       alert("Gagal membaca JSON: " + e.message);
     }
   };
@@ -513,22 +541,6 @@ export default function TpaAdminPortal({
               </div>
             </div>
 
-            <div className="flex items-center justify-between bg-white/3 p-3 rounded-xl border border-white/8 text-xs">
-              <div>
-                <span className="text-slate-500 text-[10px] block mb-0.5">Akses Demo Pengurus:</span>
-                <span className="font-mono text-[11px] text-emerald-400">admin</span>
-                <span className="text-slate-600 mx-1">/</span>
-                <span className="font-mono text-[11px] text-emerald-400">tpa2026</span>
-              </div>
-              <button
-                type="button"
-                onClick={handleAutofillDemo}
-                className="bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-500/40 text-emerald-400 hover:text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
-              >
-                <KeyRound className="w-3.5 h-3.5 text-[#C89B3C]" />
-                <span>Isi Cepat</span>
-              </button>
-            </div>
 
             <button
               type="submit"
