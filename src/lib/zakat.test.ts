@@ -25,3 +25,13 @@ test("input NaN/negatif dianggap 0", () =>
   expect(hitungPenghasilan({ penghasilanBulanan: Number.NaN, nisabBulanan: 7_640_144 }).dasar).toBe(0));
 test("pertanian: 653 kg tepat → wajib (batas nisab)", () =>
   expect(hitungPertanian({ panenKgGabah: 653, hargaGabahPerKg: 6000, pengairan: "tadah-hujan" }).wajib).toBe(true));
+
+// Harga acuan kosong/0 → tidak boleh menyatakan wajib
+test("maal: harga emas 0 → tidak wajib", () =>
+  expect(hitungMaal({ tabungan: 1_000_000, emasGram: 0, perakRupiah: 0, utangJatuhTempo: 0, hargaEmasPerGram: 0 }).wajib).toBe(false));
+test("perdagangan: harga emas 0 → tidak wajib", () =>
+  expect(hitungPerdagangan({ kas: 1_000_000, persediaan: 0, piutangLancar: 0, utangJatuhTempo: 0, hargaEmasPerGram: 0 }).wajib).toBe(false));
+test("pertanian: harga gabah 0 → tidak wajib", () =>
+  expect(hitungPertanian({ panenKgGabah: 1000, hargaGabahPerKg: 0, pengairan: "berbiaya" }).wajib).toBe(false));
+test("fitrah: nilai per jiwa 0 → tidak wajib", () =>
+  expect(hitungFitrah({ jiwa: 4, perJiwaRupiah: 0 }).wajib).toBe(false));

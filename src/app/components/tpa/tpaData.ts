@@ -174,6 +174,14 @@ export async function adminLogin(
   }
 }
 
+/** Server menjawab tetapi menolak (bukan gangguan jaringan): jangan pura-pura berhasil. */
+export class AdminServerError extends Error {
+  constructor(status: number) {
+    super(`Server menolak permintaan (kode ${status}). Perubahan belum tersimpan.`);
+    this.name = "AdminServerError";
+  }
+}
+
 async function adminFetch(input: string, init: RequestInit = {}): Promise<Response> {
   const token = getAdminToken();
   if (!token) throw new AdminAuthError();
@@ -288,15 +296,13 @@ export async function updateTpaStatusAsync(
       body: JSON.stringify({ id, status: newStatus }),
     });
 
-    if (res.ok) {
-      const json = await res.json();
-      if (json.success) {
-        const refreshed = await fetchTpaRegistrationsAsync();
-        return refreshed.data;
-      }
-    }
+    if (!res.ok) throw new AdminServerError(res.status);
+    const json = await res.json().catch(() => ({}));
+    if (!json.success) throw new AdminServerError(res.status);
+    const refreshed = await fetchTpaRegistrationsAsync();
+    return refreshed.data;
   } catch (e) {
-    if (e instanceof AdminAuthError) throw e;
+    if (e instanceof AdminAuthError || e instanceof AdminServerError) throw e;
     // Gangguan jaringan: lanjut ke fallback cache
   }
 
@@ -322,12 +328,11 @@ export async function deleteTpaPermanentlyAsync(id: string): Promise<TpaRegistra
       method: "DELETE",
     });
 
-    if (res.ok) {
-      const refreshed = await fetchTpaRegistrationsAsync();
-      return refreshed.data;
-    }
+    if (!res.ok) throw new AdminServerError(res.status);
+    const refreshed = await fetchTpaRegistrationsAsync();
+    return refreshed.data;
   } catch (e) {
-    if (e instanceof AdminAuthError) throw e;
+    if (e instanceof AdminAuthError || e instanceof AdminServerError) throw e;
     // Gangguan jaringan: lanjut ke fallback cache
   }
 

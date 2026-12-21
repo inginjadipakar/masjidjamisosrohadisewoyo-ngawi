@@ -18,7 +18,8 @@ export const TARIF_UMUM = 0.025;
 const n = (v: number) => (Number.isFinite(v) && v > 0 ? v : 0);
 
 function hasil(dasar: number, nisab: number, tarif: number): ZakatResult {
-  const wajib = dasar > 0 && dasar >= nisab;
+  // Nisab 0 berarti harga acuan belum diisi: jangan menyatakan wajib.
+  const wajib = nisab > 0 && dasar > 0 && dasar >= nisab;
   return { wajib, nisab, dasar, zakat: wajib ? Math.round(dasar * tarif) : 0 };
 }
 
@@ -40,8 +41,9 @@ export function hitungMaal(a: {
 
 export function hitungFitrah(a: { jiwa: number; perJiwaRupiah: number }): ZakatResult {
   const jiwa = Math.floor(n(a.jiwa));
-  const wajib = jiwa >= 1;
-  return { wajib, nisab: 0, dasar: jiwa, zakat: wajib ? Math.round(jiwa * n(a.perJiwaRupiah)) : 0 };
+  const per = n(a.perJiwaRupiah);
+  const wajib = jiwa >= 1 && per > 0;
+  return { wajib, nisab: 0, dasar: jiwa, zakat: wajib ? Math.round(jiwa * per) : 0 };
 }
 
 export function hitungPertanian(a: {
@@ -52,7 +54,7 @@ export function hitungPertanian(a: {
   const kg = n(a.panenKgGabah);
   const harga = n(a.hargaGabahPerKg);
   const tarif = a.pengairan === "tadah-hujan" ? 0.1 : 0.05;
-  const wajib = kg > 0 && kg >= NISAB_GABAH_KG;
+  const wajib = harga > 0 && kg > 0 && kg >= NISAB_GABAH_KG;
   const dasar = kg * harga;
   return { wajib, nisab: NISAB_GABAH_KG * harga, dasar, zakat: wajib ? Math.round(dasar * tarif) : 0 };
 }

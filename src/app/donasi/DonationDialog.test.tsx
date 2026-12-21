@@ -31,9 +31,12 @@ test("langkah 1 → 2 menampilkan rekening sesuai tujuan", async () => {
   expect(screen.getByText("7271 6139 83")).toBeInTheDocument();
 });
 
-test("isian awal dari kalkulator: zakat + 2.500.000 terpilih", async () => {
+test("isian awal dari kalkulator: langsung ke langkah 2, Kembali menunjukkan pilihan terisi", async () => {
   const user = setup({ purposeId: "zakat", amount: 2500000 });
   await user.click(screen.getByRole("button", { name: "Buka donasi" }));
+  expect(screen.getByRole("heading", { name: "Transfer ke rekening ini" })).toBeInTheDocument();
+  expect(screen.getByText("Rp 2.500.000")).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Kembali" }));
   expect(screen.getByRole("radio", { name: /^Zakat/ })).toBeChecked();
   expect(screen.getByRole("textbox", { name: /nominal lainnya/i })).toHaveValue("2.500.000");
 });
@@ -41,7 +44,16 @@ test("isian awal dari kalkulator: zakat + 2.500.000 terpilih", async () => {
 test("nominal preset dari isian awal memilih chip-nya", async () => {
   const user = setup({ purposeId: "zakat", amount: 250000 });
   await user.click(screen.getByRole("button", { name: "Buka donasi" }));
+  await user.click(screen.getByRole("button", { name: "Kembali" }));
   expect(screen.getByRole("radio", { name: "250rb" })).toBeChecked();
+});
+
+test("pindah langkah memindahkan fokus ke judul langkah", async () => {
+  const user = setup();
+  await openAndGoTo(user, "Infak & sedekah masjid");
+  expect(screen.getByRole("heading", { name: "Transfer ke rekening ini" })).toHaveFocus();
+  await user.click(screen.getByRole("button", { name: "Kembali" }));
+  expect(screen.getByRole("heading", { name: "Mau berdonasi untuk apa?" })).toHaveFocus();
 });
 
 test("zakat: tanpa nomor dan tanpa tombol Salin, WA tetap ada", async () => {
@@ -49,7 +61,9 @@ test("zakat: tanpa nomor dan tanpa tombol Salin, WA tetap ada", async () => {
   await openAndGoTo(user, "^Zakat");
   expect(screen.queryByRole("button", { name: /salin/i })).toBeNull();
   expect(screen.getByText(/sedang disiapkan pengurus/i)).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: /konfirmasi lewat whatsapp/i })).toBeInTheDocument();
+  // Belum ada yang ditransfer: tombol menyebut aksi sebenarnya
+  expect(screen.queryByRole("button", { name: /konfirmasi lewat whatsapp/i })).toBeNull();
+  expect(screen.getByRole("button", { name: "Minta nomor rekening lewat WhatsApp" })).toBeInTheDocument();
 });
 
 test("lanjut tanpa nominal diperbolehkan", async () => {

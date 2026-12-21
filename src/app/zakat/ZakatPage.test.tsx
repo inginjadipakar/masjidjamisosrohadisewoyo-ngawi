@@ -25,8 +25,9 @@ test("penghasilan 10jt → zakat Rp 250.000 dan tombol bayar membuka pop up zaka
   expect(within(main()).getByText("Rp 250.000")).toBeInTheDocument();
   await user.click(within(main()).getByRole("button", { name: "Bayar zakat ini" }));
   const dialog = await screen.findByRole("dialog");
-  expect(within(dialog).getByRole("radio", { name: /^Zakat/ })).toBeChecked();
-  expect(within(dialog).getByRole("radio", { name: "250rb" })).toBeChecked();
+  expect(within(dialog).getByRole("heading", { name: "Transfer ke rekening ini" })).toBeInTheDocument();
+  expect(within(dialog).getByText("Zakat")).toBeInTheDocument();
+  expect(within(dialog).getByText("Rp 250.000")).toBeInTheDocument();
 });
 
 test("di bawah nisab → pesan belum wajib dan tombol Bersedekah", async () => {
@@ -36,7 +37,9 @@ test("di bawah nisab → pesan belum wajib dan tombol Bersedekah", async () => {
   expect(within(main()).queryByRole("button", { name: "Bayar zakat ini" })).toBeNull();
   await user.click(within(main()).getByRole("button", { name: "Bersedekah" }));
   const dialog = await screen.findByRole("dialog");
-  expect(within(dialog).getByRole("radio", { name: /Infak & sedekah masjid/ })).toBeChecked();
+  expect(within(dialog).getByRole("heading", { name: "Transfer ke rekening ini" })).toBeInTheDocument();
+  expect(within(dialog).getByText("Infak & sedekah masjid")).toBeInTheDocument();
+  expect(within(dialog).getByText("7271 6136 38")).toBeInTheDocument();
 });
 
 test("belum ada isian → belum menampilkan hasil", () => {
@@ -84,4 +87,21 @@ test("tanggal berlaku acuan tampil, tombol Kembali memanggil onBack", async () =
   expect(screen.getByText(/berlaku per 21 Desember 2026/i)).toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: /kembali ke beranda/i }));
   expect(onBack).toHaveBeenCalled();
+});
+
+test("harga emas dikosongkan → minta isi harga, bukan menyatakan wajib", async () => {
+  const { user } = setup();
+  await user.click(within(main()).getByRole("radio", { name: "Maal" }));
+  await user.type(within(main()).getByLabelText(/tabungan/i), "1000000");
+  await user.clear(within(main()).getByLabelText(/harga emas per gram/i));
+  expect(within(main()).getByText(/isi harga emas per gram dulu/i)).toBeInTheDocument();
+  expect(within(main()).queryByRole("button", { name: "Bayar zakat ini" })).toBeNull();
+});
+
+test("pembaca layar hanya mendengar kalimat hasil, bukan rincian", async () => {
+  const { user } = setup();
+  await user.type(within(main()).getByLabelText(/penghasilan bruto per bulan/i), "10000000");
+  const status = within(main()).getByRole("status");
+  expect(status).toHaveTextContent("Rp 250.000");
+  expect(status).not.toHaveTextContent(/kadar|nisab/i);
 });

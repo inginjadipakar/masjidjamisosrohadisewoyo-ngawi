@@ -134,27 +134,36 @@ function Hasil(props: {
   rincian: { label: string; value: ReactNode }[];
   catatan?: string;
   tambahan?: ReactNode;
+  /** Pesan bila harga acuan belum diisi; hasil tidak dihitung. */
+  acuanKosong?: string | false;
 }) {
   const { openDonation } = useDonation();
-  const { result, terisi } = props;
+  const { result } = props;
+  const kurangAcuan = props.terisi && props.acuanKosong ? props.acuanKosong : null;
+  const terisi = props.terisi && !kurangAcuan;
   return (
     <div className="calm-teak rounded-calm p-2.5 lg:sticky lg:top-28">
-      <div className="calm-glass rounded-[3px] px-5 py-6 sm:px-6" aria-live="polite">
-        {!terisi ? (
-          <p className="text-calm-1 font-bold leading-snug">Isi angkanya, hasilnya muncul di sini.</p>
-        ) : result.wajib ? (
-          <>
-            <p className="text-calm-0 text-calm-ink-muted">Zakat yang dikeluarkan</p>
-            <p className="calm-num mt-1 font-calm-display text-calm-4 font-bold leading-none text-calm-ink">
-              {formatRupiah(result.zakat)}
+      <div className="calm-glass rounded-[3px] px-5 py-6 sm:px-6" data-lit={(terisi && result.wajib) || undefined}>
+        {/* Hanya kalimat hasil yang diumumkan pembaca layar, bukan seluruh rincian */}
+        <div role="status">
+          {kurangAcuan ? (
+            <p className="text-calm-1 font-bold leading-snug">{kurangAcuan}</p>
+          ) : !terisi ? (
+            <p className="text-calm-1 font-bold leading-snug">Isi angkanya, hasilnya muncul di sini.</p>
+          ) : result.wajib ? (
+            <>
+              <p className="text-calm-0 text-calm-ink-muted">Zakat yang dikeluarkan</p>
+              <p className="calm-num mt-1 font-calm-display text-calm-4 font-bold leading-none text-calm-ink">
+                {formatRupiah(result.zakat)}
+              </p>
+            </>
+          ) : (
+            <p className="text-calm-1 font-bold leading-snug">
+              Harta Anda belum mencapai nisab, jadi belum wajib zakat.
             </p>
-            {props.tambahan}
-          </>
-        ) : (
-          <p className="text-calm-1 font-bold leading-snug">
-            Harta Anda belum mencapai nisab, jadi belum wajib zakat.
-          </p>
-        )}
+          )}
+        </div>
+        {terisi && result.wajib && props.tambahan}
 
         <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 border-t border-calm-line pt-4 text-calm-0">
           {props.rincian.map((r) => (
@@ -291,6 +300,7 @@ export function ZakatPage({ onBack }: { onBack: () => void }) {
           { label: "Kadar", value: "2,5%" },
         ]}
         catatan={HAUL}
+        acuanKosong={harga <= 0 && "Isi harga emas per gram dulu untuk menghitung nisab."}
       />
     );
   } else if (jenis === "fitrah") {
@@ -317,6 +327,7 @@ export function ZakatPage({ onBack }: { onBack: () => void }) {
       <Hasil
         result={r}
         terisi={angka(jiwa) > 0}
+        acuanKosong={per <= 0 && "Isi nilai zakat fitrah per jiwa dulu."}
         rincian={[
           { label: "Jumlah jiwa", value: `${r.dasar} orang` },
           { label: "Per jiwa", value: rp(per) },
@@ -356,6 +367,7 @@ export function ZakatPage({ onBack }: { onBack: () => void }) {
       <Hasil
         result={r}
         terisi={angka(panen) > 0}
+        acuanKosong={angka(hargaGabah) <= 0 && "Isi harga gabah per kg dulu."}
         rincian={[
           { label: "Nilai panen", value: rp(r.dasar) },
           { label: `Nisab (${NISAB_GABAH_KG} kg)`, value: rp(r.nisab) },
@@ -433,6 +445,7 @@ export function ZakatPage({ onBack }: { onBack: () => void }) {
                   { label: "Kadar", value: "2,5%" },
                 ]}
                 catatan={HAUL}
+                acuanKosong={harga <= 0 && "Isi harga emas per gram dulu untuk menghitung nisab."}
               />
             </div>
           </div>

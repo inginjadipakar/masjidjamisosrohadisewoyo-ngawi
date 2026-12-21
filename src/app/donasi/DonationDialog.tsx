@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ArrowLeft, Check, Copy, MessageCircle, X } from "lucide-react";
 import {
@@ -32,7 +32,18 @@ function initialNominal(amount?: number): { choice: NominalChoice; custom: strin
 }
 
 export function DonationDialog({ open, onOpenChange, initialPurposeId, initialAmount }: DonationDialogProps) {
-  const [step, setStep] = useState<1 | 2>(1);
+  // Dibuka dari kalkulator zakat / tujuan sudah dipilih → langsung ke rekening.
+  const [step, setStep] = useState<1 | 2>(initialPurposeId ? 2 : 1);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const firstRender = useRef(true);
+  // Saat langkah berganti, tombol yang difokus hilang: pindahkan fokus ke judul langkah baru.
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    headingRef.current?.focus();
+  }, [step]);
   const [purposeId, setPurposeId] = useState<DonationPurposeId | null>(initialPurposeId ?? null);
   const [nominal, setNominal] = useState(() => initialNominal(initialAmount));
   const [purposeError, setPurposeError] = useState(false);
@@ -76,6 +87,10 @@ export function DonationDialog({ open, onOpenChange, initialPurposeId, initialAm
         <DialogPrimitive.Overlay className="mjs-calm calm-overlay fixed inset-0 z-[90]" />
         <DialogPrimitive.Content
           aria-describedby={undefined}
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            headingRef.current?.focus();
+          }}
           className="mjs-calm calm-dialog calm-teak fixed z-[91] left-1/2 top-1/2 w-[calc(100%-1.5rem)] max-w-[34rem] max-h-[calc(100dvh-1.5rem)] -translate-x-1/2 -translate-y-1/2 flex flex-col rounded-calm p-2.5 sm:p-3.5 focus:outline-none"
         >
           {/* Balok atas: nama masjid dan tombol tutup */}
@@ -91,11 +106,12 @@ export function DonationDialog({ open, onOpenChange, initialPurposeId, initialAm
           <div className="calm-inlay" />
 
           {/* Dinding kapur: isi */}
-          <div className="bg-calm-bg text-calm-ink overflow-y-auto px-4 py-6 sm:px-8 sm:py-8">
+          <div className="flex min-h-0 flex-col bg-calm-bg text-calm-ink">
+          <div className="min-h-0 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8">
             {step === 1 ? (
               <div key="step-1" className="calm-step">
                 <DialogPrimitive.Title asChild>
-                  <h2 className="font-calm-display text-calm-3 font-bold leading-tight text-calm-ink">
+                  <h2 ref={headingRef} tabIndex={-1} className="font-calm-display text-calm-3 font-bold leading-tight text-calm-ink focus:outline-none">
                     Mau berdonasi untuk apa?
                   </h2>
                 </DialogPrimitive.Title>
@@ -123,11 +139,6 @@ export function DonationDialog({ open, onOpenChange, initialPurposeId, initialAm
                       </label>
                     ))}
                   </div>
-                  {purposeError && (
-                    <p id={ids.purposeHint} role="alert" className="mt-3 text-calm--1 font-bold text-[#8a2e12]">
-                      Pilih salah satu tujuan dulu, ya.
-                    </p>
-                  )}
                 </fieldset>
 
                 <fieldset className="mt-7">
@@ -181,17 +192,13 @@ export function DonationDialog({ open, onOpenChange, initialPurposeId, initialAm
                     </div>
                   )}
                 </fieldset>
-
-                <button type="button" onClick={goNext} className="calm-btn-primary mt-8 w-full">
-                  Lanjut
-                </button>
               </div>
             ) : (
               purpose &&
               account && (
                 <div key="step-2" className="calm-step">
                   <DialogPrimitive.Title asChild>
-                    <h2 className="font-calm-display text-calm-3 font-bold leading-tight text-calm-ink">
+                    <h2 ref={headingRef} tabIndex={-1} className="font-calm-display text-calm-3 font-bold leading-tight text-calm-ink focus:outline-none">
                       Transfer ke rekening ini
                     </h2>
                   </DialogPrimitive.Title>
@@ -247,8 +254,10 @@ export function DonationDialog({ open, onOpenChange, initialPurposeId, initialAm
                     {account.accountNo ? "Sudah transfer? Kabari pengurus:" : "Hubungi pengurus untuk menyalurkan zakat:"}
                   </p>
                   <button type="button" onClick={confirmWhatsApp} className="calm-btn-primary mt-3 w-full">
-                    <MessageCircle aria-hidden className="size-5" />
-                    Konfirmasi lewat WhatsApp
+                    <MessageCircle aria-hidden className="size-5 flex-none" />
+                    <span className="text-left text-balance">
+                      {account.accountNo ? "Konfirmasi lewat WhatsApp" : "Minta nomor rekening lewat WhatsApp"}
+                    </span>
                   </button>
                   <button type="button" onClick={() => setStep(1)} className="calm-btn-quiet mt-4">
                     <ArrowLeft aria-hidden className="size-5" />
@@ -257,6 +266,20 @@ export function DonationDialog({ open, onOpenChange, initialPurposeId, initialAm
                 </div>
               )
             )}
+          </div>
+          {step === 1 && (
+            /* Aksi utama selalu terlihat, juga di HP kecil */
+            <div className="border-t border-calm-line px-4 py-4 sm:px-8">
+              {purposeError && (
+                <p id={ids.purposeHint} role="alert" className="mb-3 text-calm--1 font-bold text-[#8a2e12]">
+                  Pilih salah satu tujuan dulu, ya.
+                </p>
+              )}
+              <button type="button" onClick={goNext} className="calm-btn-primary w-full">
+                Lanjut
+              </button>
+            </div>
+          )}
           </div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
