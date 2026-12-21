@@ -166,6 +166,200 @@
   background: var(--calm-accent);
 }
 
+/* ── Komponen bersama (pop up donasi, kalkulator zakat) ── */
+.calm-overlay.mjs-calm {
+  background: rgb(35 28 22 / 0.62);
+  animation: calm-fade var(--calm-dur-short) var(--calm-ease) both;
+}
+.calm-dialog.mjs-calm {
+  box-shadow: 0 24px 60px -12px rgb(35 28 22 / 0.55);
+  animation: calm-rise var(--calm-dur) var(--calm-ease) both;
+}
+.mjs-calm .calm-step {
+  animation: calm-slide var(--calm-dur) var(--calm-ease) both;
+}
+@keyframes calm-fade {
+  from { opacity: 0; }
+}
+@keyframes calm-rise {
+  from { opacity: 0; translate: 0 16px; }
+}
+@keyframes calm-slide {
+  from { opacity: 0; translate: 12px 0; }
+}
+
+.mjs-calm .calm-close:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+
+/* Pilihan tujuan: papan-papan yang disambung, bukan kartu */
+.mjs-calm .calm-joinery {
+  border: 1px solid var(--calm-line);
+  border-radius: var(--calm-radius);
+  background: var(--calm-surface);
+  overflow: hidden;
+}
+.mjs-calm .calm-choice {
+  display: flex;
+  gap: 0.875rem;
+  align-items: flex-start;
+  padding: 1rem 1.125rem;
+  cursor: pointer;
+  transition: background-color var(--calm-dur-short) var(--calm-ease);
+}
+.mjs-calm .calm-choice + .calm-choice {
+  border-top: 1px solid var(--calm-line);
+}
+.mjs-calm .calm-choice:hover {
+  background: #fbfbf8;
+}
+.mjs-calm .calm-choice[data-checked] {
+  background: #f4ecdc;
+}
+.mjs-calm .calm-choice:has(:focus-visible) {
+  outline: 3px solid var(--calm-focus);
+  outline-offset: -3px;
+}
+.mjs-calm .calm-radio {
+  appearance: none;
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-top: 0.15rem;
+  border: 2px solid var(--calm-teak-light);
+  border-radius: 999px;
+  background: var(--calm-surface);
+  display: grid;
+  place-content: center;
+}
+.mjs-calm .calm-radio::before {
+  content: "";
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 999px;
+  background: var(--calm-teak);
+  scale: 0;
+  transition: scale var(--calm-dur-short) var(--calm-ease);
+}
+.mjs-calm .calm-radio:checked {
+  border-color: var(--calm-teak);
+}
+.mjs-calm .calm-radio:checked::before {
+  scale: 1;
+}
+.mjs-calm .calm-radio:focus-visible {
+  outline: none;
+}
+
+/* Nominal */
+.mjs-calm .calm-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  border: 1.5px solid var(--calm-line);
+  border-radius: var(--calm-radius);
+  background: var(--calm-surface);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: border-color var(--calm-dur-short) var(--calm-ease), background-color var(--calm-dur-short) var(--calm-ease);
+}
+.mjs-calm .calm-chip:hover {
+  border-color: var(--calm-teak-light);
+}
+.mjs-calm .calm-chip[data-checked] {
+  border-color: var(--calm-teak);
+  background: var(--calm-teak);
+  color: var(--calm-on-teak);
+}
+.mjs-calm .calm-chip:has(:focus-visible) {
+  outline: 3px solid var(--calm-focus);
+  outline-offset: 2px;
+}
+.mjs-calm .calm-field {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 3.5rem;
+  padding: 0 1rem;
+  border: 1.5px solid var(--calm-teak-light);
+  border-radius: var(--calm-radius);
+  background: var(--calm-surface);
+  caret-color: var(--calm-teak);
+}
+.mjs-calm .calm-field:focus-within {
+  outline: 3px solid var(--calm-focus);
+  outline-offset: 2px;
+}
+.mjs-calm .calm-field input::placeholder {
+  color: #6f7a72;
+  font-weight: 400;
+}
+
+/* Tombol: kuningan untuk satu aksi utama */
+.mjs-calm .calm-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 3.75rem;
+  padding: 0 1.75rem;
+  border-radius: var(--calm-radius);
+  background: var(--calm-accent);
+  color: var(--calm-accent-ink);
+  font-size: var(--calm-step-1);
+  font-weight: 700;
+  transition: background-color var(--calm-dur-short) var(--calm-ease);
+}
+.mjs-calm .calm-btn-primary:hover {
+  background: var(--calm-accent-hover);
+}
+.mjs-calm .calm-btn-primary:active {
+  background: #a07c35;
+}
+.mjs-calm .calm-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0 1.125rem;
+  border: 1.5px solid var(--calm-teak);
+  border-radius: var(--calm-radius);
+  color: var(--calm-teak-dark);
+  font-weight: 700;
+  transition: background-color var(--calm-dur-short) var(--calm-ease);
+}
+.mjs-calm .calm-btn-secondary:hover {
+  background: rgb(107 63 29 / 0.08);
+}
+.mjs-calm .calm-btn-quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  color: var(--calm-teak-dark);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+/* Panel kaca di dalam bingkai jati: terang, tanpa blur dekoratif */
+.mjs-calm .calm-glass {
+  background: var(--calm-surface);
+  color: var(--calm-ink);
+  box-shadow: inset 0 0 0 1px rgb(176 138 62 / 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calm-overlay.mjs-calm,
+  .calm-dialog.mjs-calm,
+  .mjs-calm .calm-step {
+    animation: none;
+  }
+}
+
 @theme inline {
   --color-calm-bg: var(--calm-bg);
   --color-calm-surface: var(--calm-surface);
