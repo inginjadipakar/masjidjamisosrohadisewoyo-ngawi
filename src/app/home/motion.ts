@@ -38,7 +38,7 @@ export function useCalmReveal(scope: RefObject<HTMLElement | null>): void {
           if (el.dataset.reveal === "curtain") {
             gsap.from(el, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.7, ease: EASE, scrollTrigger: trigger });
           } else {
-            gsap.from(el, { autoAlpha: 0, y: 24, duration: 0.6, ease: EASE, scrollTrigger: trigger });
+            gsap.from(el, { opacity: 0, y: 24, duration: 0.6, ease: EASE, scrollTrigger: trigger });
           }
         });
       }, root);

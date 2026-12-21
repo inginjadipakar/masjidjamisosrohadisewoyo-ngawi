@@ -784,6 +784,148 @@
   }
 }
 
+/* ── Donasi: empat tujuan + daftar rekening ── */
+.mjs-calm .calm-giving-head {
+  display: grid;
+  gap: 1.5rem;
+}
+@media (min-width: 1024px) {
+  .mjs-calm .calm-giving-head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+    gap: clamp(3rem, 5vw, 6rem);
+  }
+}
+.mjs-calm .calm-verse p {
+  font-family: var(--calm-font-body);
+  font-style: italic;
+  font-size: var(--calm-step-0);
+  line-height: 1.6;
+  max-width: 48ch;
+}
+.mjs-calm .calm-verse footer {
+  margin-top: 0.5rem;
+  color: var(--calm-teak);
+  font-weight: 700;
+  font-size: var(--calm-step--1);
+}
+.mjs-calm .calm-purposes {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  border-top: 1px solid var(--calm-line);
+}
+.mjs-calm .calm-purpose {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  padding-block: 2rem;
+  border-bottom: 1px solid var(--calm-line);
+}
+@media (min-width: 768px) {
+  .mjs-calm .calm-purpose {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: center;
+  }
+}
+.mjs-calm .calm-purpose-media {
+  aspect-ratio: 16 / 10;
+}
+.mjs-calm .calm-purpose-zakat {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  border-radius: 2px;
+  line-height: 1.5;
+}
+.mjs-calm .calm-purpose-zakat-icon {
+  width: 2rem;
+  height: 2rem;
+  color: var(--calm-teak-light);
+  stroke-width: 1.5;
+}
+.mjs-calm .calm-purpose-name {
+  font-family: var(--calm-font-display);
+  font-weight: 700;
+  font-size: var(--calm-step-3);
+  line-height: 1.15;
+  color: var(--calm-teak-dark);
+}
+.mjs-calm .calm-purpose-impact {
+  margin-top: 0.5rem;
+  max-width: 52ch;
+  line-height: 1.65;
+}
+.mjs-calm .calm-purpose-cta {
+  margin-top: 1.25rem;
+}
+.mjs-calm .calm-accounts-frame {
+  margin-top: clamp(3rem, 6vw, 5rem);
+}
+.mjs-calm .calm-accounts {
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border-radius: 2px;
+}
+.mjs-calm .calm-accounts-title {
+  font-family: var(--calm-font-display);
+  font-weight: 700;
+  font-size: var(--calm-step-2);
+  line-height: 1.2;
+}
+.mjs-calm .calm-accounts-note {
+  margin-top: 0.5rem;
+  max-width: 60ch;
+  color: var(--calm-ink-muted);
+  line-height: 1.6;
+}
+.mjs-calm .calm-account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--calm-line);
+}
+.mjs-calm .calm-accounts ul {
+  margin-top: 1.25rem;
+}
+.mjs-calm .calm-account-info {
+  min-width: 0;
+}
+.mjs-calm .calm-account-title {
+  font-weight: 700;
+}
+.mjs-calm .calm-account-bank {
+  color: var(--calm-ink-muted);
+  font-size: var(--calm-step--1);
+  line-height: 1.5;
+}
+.mjs-calm .calm-account-no {
+  margin-top: 0.25rem;
+  font-family: var(--calm-font-display);
+  font-weight: 700;
+  font-size: var(--calm-step-2);
+  letter-spacing: 0.04em;
+  color: var(--calm-ink);
+}
+.mjs-calm .calm-account-status:empty {
+  display: none;
+}
+.mjs-calm .calm-account-status {
+  margin-top: 0.25rem;
+  color: var(--calm-teak-dark);
+  font-size: var(--calm-step--1);
+  font-weight: 700;
+}
+.mjs-calm .calm-account-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 /* ── Navbar balok jati ── */
 .mjs-calm .calm-brand:focus-visible,
 .mjs-calm .calm-nav-link:focus-visible,

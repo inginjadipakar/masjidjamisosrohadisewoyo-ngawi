@@ -62,3 +62,10 @@ test("tidak ada CSS yang menyembunyikan [data-reveal]", () => {
   const css = readFileSync("src/styles/calm.css", "utf8");
   expect(css).not.toMatch(/\[data-reveal[^\]]*\][^{]*\{[^}]*(opacity:\s*0|clip-path)/);
 });
+
+test("gerak normal: elemen yang menunggu tampil tetap terbaca pembaca layar", () => {
+  mockMotion(false);
+  const { getByText } = render(<Probe />);
+  // visibility:hidden mengeluarkan elemen dari pohon aksesibilitas; opacity tidak.
+  expect(getByText("Halo").style.visibility).not.toBe("hidden");
+});
