@@ -43,7 +43,6 @@ test("reduced motion: tidak ada elemen yang tertinggal tersembunyi", async () =>
     (el) => el.style.opacity === "0" || el.style.clipPath.includes("100%") || el.style.visibility === "hidden"
   );
   expect(hidden).toEqual([]);
-  expect(container.querySelector<HTMLElement>(".calm-saka-inlay")!.style.transform).toBe("");
 });
 
 test("urutan section sesuai cerita", () => {

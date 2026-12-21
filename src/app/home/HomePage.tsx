@@ -12,14 +12,12 @@ import { StorySection } from "./sections/StorySection";
 const scrollToId = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
 /**
- * Beranda "Kayu jati masjid": serambi (hero) → cerita → tiga pilar → kegiatan →
+ * Beranda: hero foto jamaah → cerita → tiga pilar → kegiatan →
  * ajakan → ke mana donasi mengalir → berita → penutup.
  */
 export function HomePage({ onNavigate }: { onNavigate: (t: NavTarget) => void }) {
   return (
     <HomeFrame>
-      {/* Ruang setinggi navbar tetap (64px + inlay 3px di HP, 84px + 3px di desktop) */}
-      <div className="h-[67px] lg:h-[87px]" aria-hidden />
       <HeroSection onExplore={() => scrollToId("story-section")} />
       <StorySection onShowPillars={() => scrollToId("pilar-section")} />
       <PillarsSection onNavigate={onNavigate} />

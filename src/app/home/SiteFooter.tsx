@@ -46,8 +46,7 @@ export function SiteFooter({ onNavigate }: { onNavigate: (t: NavTarget) => void 
   const { openDonation } = useDonation();
   return (
     <footer className="mjs-calm calm-footer">
-      <div className="calm-inlay" />
-      <div className="calm-teak">
+      <div className="calm-teak calm-footer-sheet">
         <div className="calm-footer-grid">
           <div className="calm-footer-col">
             <img

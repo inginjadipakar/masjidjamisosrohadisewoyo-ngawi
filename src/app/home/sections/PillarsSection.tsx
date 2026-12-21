@@ -9,7 +9,7 @@ export function PillarsSection({ onNavigate }: { onNavigate: (t: NavTarget) => v
     <section id="pilar-section" aria-label="Tiga pilar masjid" className="calm-pillars">
       {PILLARS.map((pillar, i) => (
         <article key={pillar.id} id={`pilar-${i}`} className="calm-pillar" data-flip={i % 2 === 1 || undefined}>
-          <div className="calm-teak calm-photo-frame calm-pillar-photo">
+          <div className="calm-photo-frame calm-pillar-photo">
             <img
               data-reveal="curtain"
               src={pillar.image}

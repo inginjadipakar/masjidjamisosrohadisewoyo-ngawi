@@ -20,7 +20,7 @@ export function ActivitiesSection({ onNavigate }: { onNavigate: (t: NavTarget) =
           Setiap program dirancang dengan niat tulus: bukan sekadar kegiatan, tapi keberlanjutan kebaikan bagi umat.
         </p>
         <figure className="calm-activities-figure">
-          <div className="calm-teak calm-photo-frame calm-activities-photo">
+          <div className="calm-photo-frame calm-activities-photo">
             <img
               key={shown.id}
               src={shown.image}

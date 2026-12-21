@@ -76,7 +76,7 @@ export function GivingSection({ onNavigate }: { onNavigate: (t: NavTarget) => vo
           return (
             <li key={purpose.id} className="calm-purpose">
               {photo ? (
-                <div className="calm-teak calm-photo-frame calm-purpose-media">
+                <div className="calm-photo-frame calm-purpose-media">
                   <img
                     data-reveal="curtain"
                     src={photo.src}
@@ -112,7 +112,7 @@ export function GivingSection({ onNavigate }: { onNavigate: (t: NavTarget) => vo
         })}
       </ul>
 
-      <section aria-labelledby="rekening-judul" className="calm-teak calm-photo-frame calm-accounts-frame">
+      <section aria-labelledby="rekening-judul" className="calm-accounts-frame">
         <div className="calm-glass calm-accounts">
           <h3 id="rekening-judul" className="calm-accounts-title">
             Daftar rekening resmi

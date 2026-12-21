@@ -27,10 +27,11 @@ test("Kenali kegiatan masjid memanggil onExplore", async () => {
   expect(onExplore).toHaveBeenCalledTimes(1);
 });
 
-test("foto hero adalah foto asli dengan teks alternatif yang menjelaskan", () => {
+test("foto hero adalah foto jamaah asli dengan teks alternatif yang menjelaskan", () => {
   setup();
-  const img = screen.getByRole("img", { name: /santunan/i });
+  const img = screen.getByRole("img", { name: /jamaah/i });
   expect(img.getAttribute("src")).toMatch(/^\/media\/image\//);
+  expect(img.closest("figure")?.textContent).toMatch(/ruang utama masjid/i);
 });
 
 test("tanpa label kecil di atas judul", () => {

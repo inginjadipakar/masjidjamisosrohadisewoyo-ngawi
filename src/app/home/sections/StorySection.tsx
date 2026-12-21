@@ -24,7 +24,7 @@ export function StorySection({ onShowPillars }: { onShowPillars: () => void }) {
           Lihat tiga pilar
         </button>
       </div>
-      <div className="calm-teak calm-photo-frame calm-story-video">
+      <div className="calm-photo-frame calm-story-video">
         <video
           data-reveal="curtain"
           src="/media/vidio/story.mp4"

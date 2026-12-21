@@ -4,7 +4,7 @@ export function ClosingSection() {
   const { openDonation } = useDonation();
   return (
     <section aria-labelledby="penutup-judul" className="calm-section calm-joint calm-closing">
-      <div className="calm-teak calm-photo-frame calm-closing-photo">
+      <div className="calm-photo-frame calm-closing-photo">
         <img
           data-reveal="curtain"
           src="/media/image/wedding/WhatsApp_Image_2026-08-06_at_10.12.06.jpeg"

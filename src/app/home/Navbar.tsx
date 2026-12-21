@@ -79,8 +79,8 @@ export function Navbar({ onNavigate, onHome }: NavbarProps) {
 
   return (
     <header className="mjs-calm calm-navbar fixed inset-x-0 top-0 z-[60]">
-      <div className="calm-teak">
-        <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-4 lg:h-[84px] lg:px-10">
+      <div className="calm-navbar-bar">
+        <div className="flex h-14 items-center justify-between gap-4 pl-4 pr-2 lg:h-[68px] lg:pl-6 lg:pr-3">
           <button
             type="button"
             onClick={() => {
@@ -90,11 +90,11 @@ export function Navbar({ onNavigate, onHome }: NavbarProps) {
             className="calm-brand flex min-h-11 items-center gap-3 text-left"
           >
             <img
-              src="/media/image/logo-navbar.png"
+              src="/media/image/logo-navbar-dark.png"
               alt="Masjid Jami Sosrohadisewoyo, ke beranda"
               width={520}
-              height={239}
-              className="h-11 w-auto lg:h-[3.25rem]"
+              height={240}
+              className="h-10 w-auto lg:h-12"
             />
           </button>
 
@@ -155,7 +155,6 @@ export function Navbar({ onNavigate, onHome }: NavbarProps) {
           </button>
         </div>
       </div>
-      <div className="calm-inlay" />
 
       {mobileOpen && (
         <nav aria-label="Menu ponsel" className="calm-nav-mobile lg:hidden">

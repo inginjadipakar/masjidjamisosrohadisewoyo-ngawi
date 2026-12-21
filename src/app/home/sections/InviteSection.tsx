@@ -12,7 +12,7 @@ export function InviteSection() {
     <section id="cta-section" aria-labelledby="ajakan-judul" className="calm-section calm-joint calm-invite">
       <div className="calm-invite-photos">
         {PHOTOS.map((photo) => (
-          <div key={photo.src} className="calm-teak calm-photo-frame">
+          <div key={photo.src} className="calm-photo-frame">
             <img
               data-reveal="curtain"
               src={photo.src}

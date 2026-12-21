@@ -86,21 +86,19 @@ export function DonationDialog({ open, onOpenChange, initialPurposeId, initialAm
             e.preventDefault();
             headingRef.current?.focus();
           }}
-          className="mjs-calm calm-dialog calm-teak fixed z-[91] left-1/2 top-1/2 w-[calc(100%-1.5rem)] max-w-[34rem] max-h-[calc(100dvh-1.5rem)] -translate-x-1/2 -translate-y-1/2 flex flex-col rounded-calm p-2.5 sm:p-3.5 focus:outline-none"
+          className="mjs-calm calm-dialog fixed z-[91] left-1/2 top-1/2 w-[calc(100%-1.5rem)] max-w-[34rem] max-h-[calc(100dvh-1.5rem)] -translate-x-1/2 -translate-y-1/2 flex flex-col overflow-hidden rounded-calm-lg bg-calm-bg focus:outline-none"
         >
-          {/* Balok atas: nama masjid dan tombol tutup */}
-          <div className="flex items-center justify-between gap-3 px-3 pt-1 pb-2.5 sm:px-4">
-            <span className="font-calm-display text-calm--1 font-semibold tracking-[0.06em] uppercase text-calm-on-teak">
+          {/* Kepala pop up: judul dan tombol tutup */}
+          <div className="flex items-center justify-between gap-3 border-b border-calm-line px-4 py-2 sm:px-6">
+            <span className="font-calm-display text-calm--1 font-bold text-calm-ink">
               Donasi Masjid
             </span>
-            <DialogPrimitive.Close className="calm-close inline-flex min-h-11 items-center gap-1.5 rounded-calm px-3 text-calm--1 text-calm-on-teak">
+            <DialogPrimitive.Close className="calm-close inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-calm--1 font-bold text-calm-ink">
               <X aria-hidden className="size-5" />
               Tutup
             </DialogPrimitive.Close>
           </div>
-          <div className="calm-inlay" />
-
-          {/* Dinding kapur: isi */}
+          {/* Isi */}
           <div className="flex min-h-0 flex-col bg-calm-bg text-calm-ink">
           <div className="min-h-0 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8">
             {step === 1 ? (
@@ -207,9 +205,9 @@ export function DonationDialog({ open, onOpenChange, initialPurposeId, initialAm
                     )}
                   </p>
 
-                  {/* Panel kaca berbingkai jati */}
-                  <div className="calm-teak mt-5 rounded-calm p-2.5">
-                    <div className="calm-glass rounded-[3px] px-5 pt-5 pb-3">
+                  {/* Panel nomor rekening */}
+                  <div className="mt-5">
+                    <div className="calm-glass rounded-calm-lg px-5 pt-5 pb-3">
                       {account.accountNo ? (
                         <>
                           <p className="text-calm--1 text-calm-ink-muted">{account.bank}</p>

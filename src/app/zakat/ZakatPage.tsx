@@ -142,8 +142,8 @@ function Hasil(props: {
   const kurangAcuan = props.terisi && props.acuanKosong ? props.acuanKosong : null;
   const terisi = props.terisi && !kurangAcuan;
   return (
-    <div className="calm-teak rounded-calm p-2.5 lg:sticky lg:top-28">
-      <div className="calm-glass rounded-[3px] px-5 py-6 sm:px-6" data-lit={(terisi && result.wajib) || undefined}>
+    <div className="lg:sticky lg:top-28">
+      <div className="calm-glass rounded-calm-lg px-5 py-6 sm:px-6" data-lit={(terisi && result.wajib) || undefined}>
         {/* Hanya kalimat hasil yang diumumkan pembaca layar, bukan seluruh rincian */}
         <div role="status">
           {kurangAcuan ? (

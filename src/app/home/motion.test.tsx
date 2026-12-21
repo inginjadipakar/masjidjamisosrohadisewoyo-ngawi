@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { useRef } from "react";
 import { render } from "@testing-library/react";
-import { prefersReducedMotion, useCalmReveal, useInlayDraw } from "./motion";
+import { prefersReducedMotion, useCalmReveal } from "./motion";
 
 function mockMotion(reduce: boolean) {
   vi.spyOn(window, "matchMedia").mockImplementation((query: string) => ({
@@ -20,12 +20,9 @@ afterEach(() => vi.restoreAllMocks());
 
 function Probe() {
   const scope = useRef<HTMLElement>(null);
-  const line = useRef<HTMLDivElement>(null);
   useCalmReveal(scope);
-  useInlayDraw(line, scope);
   return (
     <section ref={scope}>
-      <div ref={line} data-testid="inlay" />
       <p data-reveal>Halo</p>
       <img data-reveal="curtain" src="/media/image/aula.jpg" alt="foto" />
     </section>
@@ -39,10 +36,10 @@ test("prefersReducedMotion membaca media query", () => {
   expect(prefersReducedMotion()).toBe(false);
 });
 
-test("reduced motion: elemen [data-reveal] dan inlay tidak diberi style tersembunyi", () => {
+test("reduced motion: elemen [data-reveal] tidak diberi style tersembunyi", () => {
   mockMotion(true);
-  const { getByText, getByAltText, getByTestId } = render(<Probe />);
-  for (const el of [getByText("Halo"), getByAltText("foto"), getByTestId("inlay")]) {
+  const { getByText, getByAltText } = render(<Probe />);
+  for (const el of [getByText("Halo"), getByAltText("foto")]) {
     expect(el.style.opacity).not.toBe("0");
     expect(el.style.transform).toBe("");
     expect(el.style.clipPath ?? "").toBe("");
