@@ -44,9 +44,9 @@ export const PILLARS: Pillar[] = [
     subtitle: "Mengelola amanah, menghadirkan keberkahan.",
     description:
       "Setiap donasi yang Anda titipkan, kami kelola dengan amanah untuk membantu mereka yang membutuhkan dan mensejahterakan umat.",
-    image: "/media/image/lansia.jpeg",
-    imageAlt: "Pengurus masjid menyerahkan bantuan kepada jamaah lansia",
-    imagePosition: "40% 50%",
+    image: "/media/image/bg/bg%20(4).jpeg",
+    imageAlt: "Pengurus masjid menyerahkan bantuan kepada jamaah di ruang utama masjid",
+    imagePosition: "50% 45%",
     programs: [
       { label: "ATM Beras", Icon: Wheat },
       { label: "Jumat Berbagi", Icon: Gift },
