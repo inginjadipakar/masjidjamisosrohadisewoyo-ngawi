@@ -12,6 +12,8 @@ import { PillarsSection } from "./home/sections/PillarsSection";
 import { ActivitiesSection } from "./home/sections/ActivitiesSection";
 import { InviteSection } from "./home/sections/InviteSection";
 import { GivingSection } from "./home/sections/GivingSection";
+import { NewsSection } from "./home/sections/NewsSection";
+import { ClosingSection } from "./home/sections/ClosingSection";
 import type { NavTarget } from "./home/navigation";
 
 /* ── Ticker & Floating Waterfall animation injected once ── */
@@ -33,38 +35,6 @@ const tickerStyle = `
 `;
 
 /* ── Data ── */
-
-
-const newsItems = [
-  {
-    id: 1,
-    category: "Baitul Mal",
-    title: "Acara Santunan Kolaborasi dengan Kecanduan Sedekah Ngawi dan Laz Ummul Quro",
-    date: "28 Juli 2026",
-    image: "/media/image/santunan.jpeg",
-  },
-  {
-    id: 2,
-    category: "Baitul Muamalah",
-    title: "Aula Masjid Tersedia untuk Acara Keluarga & Korporat",
-    date: "22 Juli 2026",
-    image: "/media/image/aula.jpg",
-  },
-  {
-    id: 3,
-    category: "Baitul Mal",
-    title: "Bingkisan Keluarga Dhuafa dan Lansia Dhuafa di Sekitar Masjid Jami Sosrohadisewoyo",
-    date: "15 Juli 2026",
-    image: "/media/image/lansia.jpeg",
-  },
-  {
-    id: 4,
-    category: "Baitullah",
-    title: "Kelas Tahsin Batch 12 Resmi Dibuka, Daftar Sekarang",
-    date: "10 Juli 2026",
-    image: "/media/image/bg/bg (4).jpeg",
-  },
-];
 
 
 export default function App() {
@@ -1784,171 +1754,8 @@ export default function App() {
 
         <GivingSection onNavigate={navigateTo} />
 
-        {/* ─────────────── BERITA ─────────────── */}
-        <section className="py-24 lg:py-28 bg-[#FAFAFA]">
-          <div className="max-w-[1400px] mx-auto px-6 lg:px-10">
-            <div className="flex items-end justify-between mb-12">
-              <div>
-                <span className="text-[#0F766E] text-[11px] font-bold tracking-[0.2em] uppercase mb-3 block">
-                  Terkini
-                </span>
-                <h2
-                  className="text-4xl lg:text-5xl font-bold text-[#111827] leading-tight"
-                  style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                >
-                  Berita &<br />Aktivitas
-                </h2>
-              </div>
-              <button className="hidden lg:inline-flex items-center gap-2 text-[#0F766E] font-bold text-sm hover:gap-3 transition-all duration-200">
-                Lihat Semua <ArrowRight size={15} />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {newsItems.map((item) => {
-                const catColor =
-                  item.category === "Baitul Mal"
-                    ? { bg: "rgba(15,118,110,0.1)", text: "#0F766E" }
-                    : item.category === "Baitullah"
-                    ? { bg: "rgba(6,78,59,0.1)", text: "#064E3B" }
-                    : { bg: "rgba(200,155,60,0.12)", text: "#C89B3C" };
-                return (
-                  <div
-                    key={item.id}
-                    className="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-400 border border-[#E5E7EB] cursor-pointer"
-                  >
-                    <div className="aspect-[3/2] overflow-hidden bg-[#0F766E]/10">
-                      <img
-                        src={item.image}
-                        alt={item.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    </div>
-                    <div className="p-5">
-                      <span
-                        className="inline-block text-[10px] font-bold tracking-[0.18em] uppercase mb-3 px-2.5 py-1 rounded-full"
-                        style={{ background: catColor.bg, color: catColor.text }}
-                      >
-                        {item.category}
-                      </span>
-                      <h4
-                        className="text-[#111827] font-bold text-base leading-snug mb-3 group-hover:text-[#0F766E] transition-colors duration-200"
-                        style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                      >
-                        {item.title}
-                      </h4>
-                      <p className="text-[#9CA3AF] text-xs font-medium">{item.date}</p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* ─────────────── PENUTUP / CTA ─────────────── */}
-        <section className="relative py-32 lg:py-40 overflow-hidden bg-[#FAFAFA] flex items-center justify-center">
-          {/* Subtle bg mesh pattern */}
-          <div
-            className="absolute inset-0 opacity-[0.03] pointer-events-none"
-            style={{
-              backgroundImage:
-                "radial-gradient(#064E3B 1px, transparent 1px)",
-              backgroundSize: "24px 24px",
-            }}
-          />
-
-          {/* High-clarity Floating Photo Cards around the text */}
-          <div className="absolute inset-0 pointer-events-none hidden md:block">
-            {/* Top-Left Card */}
-            <div className="absolute top-10 left-8 lg:left-16 w-48 lg:w-56 h-60 lg:h-68 rounded-3xl overflow-hidden shadow-2xl border-4 border-white rotate-[-6deg] hover:rotate-0 transition-transform duration-500 pointer-events-auto group">
-              <img
-                src="https://images.unsplash.com/photo-1722252799008-0b26d4d6965b?w=400&h=500&fit=crop&auto=format"
-                alt="Santunan Yatim"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-              <span className="absolute bottom-3 left-3 text-white text-[11px] font-bold tracking-wide bg-black/40 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
-                Santunan Yatim
-              </span>
-            </div>
-
-            {/* Bottom-Left Card */}
-            <div className="absolute bottom-10 left-12 lg:left-24 w-44 lg:w-52 h-52 lg:h-60 rounded-3xl overflow-hidden shadow-2xl border-4 border-white rotate-[5deg] hover:rotate-0 transition-transform duration-500 pointer-events-auto group">
-              <img
-                src="https://images.unsplash.com/photo-1661865781226-bdea5c686d51?w=400&h=500&fit=crop&auto=format"
-                alt="ATM Beras"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-              <span className="absolute bottom-3 left-3 text-white text-[11px] font-bold tracking-wide bg-black/40 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
-                ATM Beras
-              </span>
-            </div>
-
-            {/* Top-Right Card */}
-            <div className="absolute top-12 right-8 lg:right-16 w-48 lg:w-56 h-60 lg:h-68 rounded-3xl overflow-hidden shadow-2xl border-4 border-white rotate-[7deg] hover:rotate-0 transition-transform duration-500 pointer-events-auto group">
-              <img
-                src="https://images.unsplash.com/photo-1528862973381-9bc5ad6d4227?w=400&h=500&fit=crop&auto=format"
-                alt="Tahsin Al-Qur'an"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-              <span className="absolute bottom-3 left-3 text-white text-[11px] font-bold tracking-wide bg-black/40 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
-                Tahsin Al-Qur'an
-              </span>
-            </div>
-
-            {/* Bottom-Right Card */}
-            <div className="absolute bottom-12 right-12 lg:right-24 w-44 lg:w-52 h-52 lg:h-60 rounded-3xl overflow-hidden shadow-2xl border-4 border-white rotate-[-4deg] hover:rotate-0 transition-transform duration-500 pointer-events-auto group">
-              <img
-                src="https://images.unsplash.com/photo-1757017199822-beab923a1afc?w=400&h=500&fit=crop&auto=format"
-                alt="Wedding Islami"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-              <span className="absolute bottom-3 left-3 text-white text-[11px] font-bold tracking-wide bg-black/40 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
-                Wedding Islami
-              </span>
-            </div>
-          </div>
-
-          {/* Central content */}
-          <div className="relative z-10 text-center max-w-2xl mx-auto px-6 py-4">
-            <span className="inline-block text-[#0F766E] text-[11px] font-black tracking-[0.25em] uppercase mb-4 px-4 py-1.5 bg-[#0F766E]/10 rounded-full border border-[#0F766E]/20">
-              Bergabung Bersama Kami
-            </span>
-            <h2
-              className="text-4xl sm:text-5xl lg:text-6xl font-black text-[#111827] leading-[1.15] mb-3"
-              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-            >
-              Masjid Bukan Sekadar
-              <br />
-              Tempat Ibadah.
-            </h2>
-            <p
-              className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0F766E] mb-6 italic"
-              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-            >
-              Ia Adalah Tempat Harapan Dilahirkan.
-            </p>
-            <p className="text-[#4B5563] text-sm sm:text-base mb-10 max-w-lg mx-auto leading-relaxed font-medium">
-              Mari menjadi bagian dari perjalanan ini — setiap donasi, setiap doa, setiap langkah
-              Anda berarti bagi ribuan jiwa.
-            </p>
-
-            <button
-              onClick={() => openDonation()}
-              className="group inline-flex items-center gap-3 bg-[#064E3B] hover:bg-[#0F766E] text-white font-black px-9 py-4.5 rounded-full text-sm sm:text-base transition-all duration-300 shadow-2xl shadow-[#064E3B]/30 tracking-wide hover:scale-105 cursor-pointer"
-            >
-              Mulai Berdonasi
-              <ArrowRight
-                size={19}
-                className="group-hover:translate-x-1.5 transition-transform"
-              />
-            </button>
-          </div>
-        </section>
+        <NewsSection />
+        <ClosingSection />
         </HomeFrame>
         )}
 
