@@ -3,6 +3,7 @@ import { Menu, X, ChevronDown, ChevronRight, ChevronLeft, ArrowRight, BookOpen, 
 import TpaProfilePage from "./components/tpa/TpaProfilePage";
 import TpaAdminPortal from "./components/tpa/TpaAdminPortal";
 import { useDonation } from "./donasi/DonationContext";
+import { ZakatPage } from "./zakat/ZakatPage";
 import type { DonationPurposeId } from "../data/donasi";
 
 /* ── Ticker & Floating Waterfall animation injected once ── */
@@ -99,6 +100,7 @@ const navLinks: NavLinkItem[] = [
     label: "Baitul Mal",
     hasDropdown: true,
     dropdownItems: [
+      { title: "Kalkulator Zakat" },
       { title: "BMT", badge: "Segera Dibuka" },
     ],
   },
@@ -700,7 +702,7 @@ export default function App() {
 
 
   const [activeMobileDropdown, setActiveMobileDropdown] = useState<string | null>(null);
-  const [currentView, setCurrentView] = useState<"home" | "sewa-ruangan" | "mjs-edukasi" | "wedding-organizer" | "tpa-mjs" | "admin-tpa">("home");
+  const [currentView, setCurrentView] = useState<"home" | "sewa-ruangan" | "mjs-edukasi" | "wedding-organizer" | "tpa-mjs" | "admin-tpa" | "zakat">("home");
   const [isScrolled, setIsScrolled] = useState(false);
   const [isLightNavbar, setIsLightNavbar] = useState(false);
 
@@ -724,6 +726,9 @@ export default function App() {
       } else if (hash === "#tpa-mjs" || hash === "#tpa" || search.includes("view=tpa")) {
         setCurrentView("tpa-mjs");
         window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (hash === "#zakat" || search.includes("view=zakat")) {
+        setCurrentView("zakat");
+        window.scrollTo({ top: 0 });
       }
     };
     checkHashOrRoute();
@@ -731,12 +736,28 @@ export default function App() {
     return () => window.removeEventListener("hashchange", checkHashOrRoute);
   }, []);
 
+  // Keluar dari halaman zakat → hapus #zakat dari alamat tanpa menambah riwayat
+  const prevViewRef = useRef(currentView);
+  useEffect(() => {
+    const wasZakat = prevViewRef.current === "zakat";
+    prevViewRef.current = currentView;
+    if (wasZakat && currentView !== "zakat" && window.location.hash.toLowerCase() === "#zakat") {
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+  }, [currentView]);
+
+  const openZakatPage = () => {
+    setCurrentView("zakat");
+    history.replaceState(null, "", "#zakat");
+    window.scrollTo({ top: 0 });
+  };
+
   useEffect(() => {
     const handleScroll = () => {
       const scrollY = window.scrollY;
       setIsScrolled(scrollY > 20);
 
-      if (currentView === "sewa-ruangan" || currentView === "wedding-organizer" || currentView === "tpa-mjs" || currentView === "admin-tpa") {
+      if (currentView === "sewa-ruangan" || currentView === "wedding-organizer" || currentView === "tpa-mjs" || currentView === "admin-tpa" || currentView === "zakat") {
         setIsLightNavbar(true);
         return;
       }
@@ -885,6 +906,10 @@ export default function App() {
                             key={itemIdx}
                             onClick={() => {
                               if (item.badge === "Segera Dibuka") return;
+                              if (item.title === "Kalkulator Zakat") {
+                                openZakatPage();
+                                return;
+                              }
                               if (item.title === "Sewa Ruangan") {
                                 setCurrentView("sewa-ruangan");
                                 window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1009,6 +1034,10 @@ export default function App() {
                             onClick={() => {
                               setMenuOpen(false);
                               if (item.badge === "Segera Dibuka") return;
+                              if (item.title === "Kalkulator Zakat") {
+                                openZakatPage();
+                                return;
+                              }
                               if (item.title === "Sewa Ruangan") {
                                 setCurrentView("sewa-ruangan");
                                 window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1089,6 +1118,13 @@ export default function App() {
               setCurrentView("admin-tpa");
               window.location.hash = "admin-tpa";
               window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          />
+        ) : currentView === "zakat" ? (
+          <ZakatPage
+            onBack={() => {
+              setCurrentView("home");
+              window.scrollTo({ top: 0 });
             }}
           />
         ) : currentView === "mjs-edukasi" ? (
@@ -3666,7 +3702,7 @@ export default function App() {
         )}
 
         {/* ─────────────── FOOTER ─────────────── */}
-        {currentView !== "tpa-mjs" && currentView !== "admin-tpa" && (
+        {currentView !== "tpa-mjs" && currentView !== "admin-tpa" && currentView !== "zakat" && (
         <footer className="relative overflow-hidden">
           <div className="absolute inset-0">
             <img

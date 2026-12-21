@@ -292,6 +292,9 @@
   outline: 3px solid var(--calm-focus);
   outline-offset: 2px;
 }
+.mjs-calm .calm-field input:focus-visible {
+  outline: none;
+}
 .mjs-calm .calm-field input::placeholder {
   color: #6f7a72;
   font-weight: 400;
