@@ -5,6 +5,8 @@ import TpaAdminPortal from "./components/tpa/TpaAdminPortal";
 import { useDonation } from "./donasi/DonationContext";
 import { ZakatPage } from "./zakat/ZakatPage";
 import { Navbar } from "./home/Navbar";
+import { HomeFrame } from "./home/HomeFrame";
+import { HeroSection } from "./home/sections/HeroSection";
 import type { NavTarget } from "./home/navigation";
 import type { DonationPurposeId } from "../data/donasi";
 
@@ -27,43 +29,6 @@ const tickerStyle = `
 `;
 
 /* ── Data ── */
-
-const heroSlides = [
-  {
-    id: 0,
-    pillar: "Baitullah",
-    bg: "/media/image/baitullah.png",
-    heading: "Baitullah",
-    sub: "Merawat Rumah Allah,\nMenguatkan Umat.",
-    quote:
-      "Sesungguhnya yang memakmurkan masjid Allah hanyalah orang-orang yang beriman kepada Allah dan hari kemudian.",
-    quoteRef: "QS At-Taubah: 18",
-    cta: "Lihat Program",
-  },
-  {
-    id: 1,
-    pillar: "Baitul Mal",
-    bg: "/media/image/baitulmal.png",
-    heading: "Baitul Mal",
-    sub: "Zakat, Sedekah &\nSantunan Sesama.",
-    quote: "Tangan di atas lebih baik daripada tangan di bawah.",
-    quoteRef: "HR. Bukhari & Muslim",
-    cta: "Mulai Berdonasi",
-  },
-  {
-    id: 2,
-    pillar: "Baitul Muamalah",
-    bg: "/media/image/baitulmuamalah.png",
-    heading: "Baitul Muamalah",
-    sub: "Membangun Keluarga\nBernilai Islam.",
-    quote:
-      "Dan nikahkanlah orang-orang yang sendirian di antara kamu, dan orang-orang yang layak menikah.",
-    quoteRef: "QS An-Nur: 32",
-    cta: "Lihat Layanan",
-  },
-];
-
-
 
 const pillarSlides = [
   {
@@ -601,7 +566,6 @@ function PilarScrollSection({
 
 
 export default function App() {
-  const [heroSlide, setHeroSlide] = useState(0);
   const [activePillar, setActivePillar] = useState(0);
   const [activeAccordion, setActiveAccordion] = useState(1);
   const [donationType, setDonationType] = useState<"bulanan" | "sekali">("bulanan");
@@ -693,13 +657,8 @@ export default function App() {
     window.open(`https://wa.me/${phone}?text=${message}`, "_blank", "noopener,noreferrer");
   };
 
-  useEffect(() => {
-    const timer = setInterval(() => setHeroSlide((s) => (s + 1) % heroSlides.length), 5500);
-    return () => clearInterval(timer);
-  }, []);
 
 
-  const currentSlide = heroSlides[heroSlide];
   const activeAccordionItem =
     accordionItems.find((i) => i.id === activeAccordion) || accordionItems[0];
 
@@ -2361,120 +2320,9 @@ export default function App() {
             </div>
           </div>
         ) : (
-          <>
-        <section className="relative h-screen min-h-[700px] overflow-hidden mt-[67px] lg:mt-[87px]">
-          {heroSlides.map((slide, i) => (
-            <div
-              key={slide.id}
-              className="absolute inset-0 transition-opacity duration-1200"
-              style={{ opacity: i === heroSlide ? 1 : 0, transition: "opacity 1.2s ease" }}
-            >
-              <img
-                src={slide.bg}
-                alt={slide.heading}
-                className="w-full h-full object-cover"
-                style={{
-                  transform: i === heroSlide ? "scale(1)" : "scale(1.06)",
-                  transition: "transform 6s ease-out",
-                }}
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-black/10" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-            </div>
-          ))}
-
-
-          {/* Floating News Card — absolute center-right, tidak terpotong */}
-          <div className="hidden lg:block absolute right-10 top-1/2 -translate-y-1/2 z-20">
-            <div className="bg-white/10 backdrop-blur-2xl border border-white/20 rounded-2xl overflow-hidden shadow-2xl w-[270px]">
-              <div className="relative">
-                <img
-                  src="https://images.unsplash.com/photo-1776855828554-dfbeed18ffa2?w=420&h=180&fit=crop&auto=format"
-                  alt="Berita terkini"
-                  className="w-full h-32 object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-              </div>
-              <div className="p-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="w-1.5 h-1.5 rounded-full bg-[#C89B3C] animate-pulse" />
-                  <span className="text-[#C89B3C] text-[10px] font-bold tracking-[0.2em] uppercase">
-                    Berita Terbaru
-                  </span>
-                </div>
-                <h3
-                  className="text-white text-sm font-bold leading-snug mb-2"
-                  style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                >
-                  ATM Beras Menjangkau 1.000 Penerima Manfaat
-                </h3>
-                <p className="text-white/55 text-xs leading-relaxed mb-3">
-                  Program ATM Beras menyentuh lebih dari seribu keluarga dhuafa setiap bulan.
-                </p>
-                <button className="inline-flex items-center gap-1.5 text-[#C89B3C] text-xs font-semibold hover:gap-2.5 transition-all duration-200">
-                  Baca Selengkapnya <ArrowRight size={12} />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div className="relative z-10 h-full flex items-end pb-20 pt-[120px]">
-            <div className="max-w-[1400px] mx-auto px-6 lg:px-10 w-full">
-              <div className="max-w-2xl">
-                <div className="inline-flex items-center gap-2 mb-5 px-3 py-1.5 border border-[#C89B3C]/50 rounded-full bg-[#C89B3C]/10 backdrop-blur-sm">
-                  <div className="w-1.5 h-1.5 rounded-full bg-[#C89B3C]" />
-                  <span className="text-[#C89B3C] text-[11px] font-bold tracking-[0.2em] uppercase">
-                    {currentSlide.pillar}
-                  </span>
-                </div>
-
-                <h1
-                  className="text-6xl lg:text-8xl font-bold text-white leading-none mb-5"
-                  style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
-                >
-                  {currentSlide.heading}
-                </h1>
-
-                <p className="text-white/80 text-xl lg:text-2xl font-medium mb-7 whitespace-pre-line leading-snug">
-                  {currentSlide.sub}
-                </p>
-
-                <div className="border-l-2 border-[#C89B3C] pl-4 mb-9 max-w-md">
-                  <p className="text-white/55 text-sm italic leading-relaxed">
-                    {currentSlide.quote}
-                  </p>
-                  <p className="text-[#C89B3C] text-xs mt-1.5 font-bold tracking-wide">
-                    {currentSlide.quoteRef}
-                  </p>
-                </div>
-
-                <button className="group inline-flex items-center gap-3 bg-[#C89B3C] hover:bg-white text-white hover:text-[#064E3B] font-bold px-8 py-4 rounded-full transition-all duration-300 shadow-xl shadow-[#C89B3C]/20 hover:shadow-white/20 text-sm tracking-wide">
-                  {currentSlide.cta}
-                  <ArrowRight
-                    size={17}
-                    className="group-hover:translate-x-1 transition-transform"
-                  />
-                </button>
-
-                {/* Slide indicators */}
-                <div className="flex items-center gap-3 mt-10">
-                  {heroSlides.map((_, i) => (
-                    <button
-                      key={i}
-                      onClick={() => setHeroSlide(i)}
-                      className="transition-all duration-300 rounded-full"
-                      style={{
-                        width: i === heroSlide ? "2rem" : "0.5rem",
-                        height: "0.5rem",
-                        background: i === heroSlide ? "#C89B3C" : "rgba(255,255,255,0.35)",
-                      }}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+          <HomeFrame>
+        <div className="h-[67px] lg:h-[87px]" aria-hidden />
+        <HeroSection onExplore={() => document.getElementById("story-section")?.scrollIntoView({ behavior: "smooth" })} />
 
         {/* ─────────────── STORY TELLING ─────────────── */}
         <section id="story-section" className="py-14 lg:py-20 bg-[#FAFAFA] overflow-hidden">
@@ -3351,7 +3199,7 @@ export default function App() {
             </button>
           </div>
         </section>
-        </>
+        </HomeFrame>
         )}
 
         {/* ─────────────── FOOTER ─────────────── */}

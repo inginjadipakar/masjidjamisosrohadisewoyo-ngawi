@@ -376,6 +376,151 @@
   }
 }
 
+/* ── Serambi: saka jati mengapit dinding kapur ── */
+.mjs-calm.calm-frame {
+  --saka: 10px;
+  position: relative;
+  background: var(--calm-bg);
+  color: var(--calm-ink);
+  padding-inline: var(--saka);
+}
+@media (min-width: 1024px) {
+  .mjs-calm.calm-frame {
+    --saka: 64px;
+  }
+}
+.mjs-calm .calm-saka {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--saka);
+  z-index: 1;
+}
+.mjs-calm .calm-saka-left {
+  left: 0;
+}
+.mjs-calm .calm-saka-right {
+  right: 0;
+}
+.mjs-calm .calm-saka-inlay {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  background: var(--calm-accent);
+}
+.mjs-calm .calm-wall {
+  position: relative;
+  min-width: 0;
+}
+
+/* Tautan teks */
+.mjs-calm .calm-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--calm-teak-dark);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+  text-decoration-color: var(--calm-teak-light);
+  transition: text-decoration-color var(--calm-dur-short) var(--calm-ease);
+}
+.mjs-calm .calm-link:hover {
+  text-decoration-color: var(--calm-accent);
+}
+
+/* Panel kaca berbingkai jati berisi foto asli */
+.mjs-calm .calm-photo-frame {
+  padding: 10px;
+  border-radius: 2px;
+}
+@media (min-width: 1024px) {
+  .mjs-calm .calm-photo-frame {
+    padding: 14px;
+  }
+}
+.mjs-calm .calm-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mjs-calm .calm-caption {
+  margin-top: 0.75rem;
+  color: var(--calm-ink-muted);
+  font-size: var(--calm-step--1);
+  line-height: 1.5;
+}
+
+/* ── Hero ── */
+.mjs-calm .calm-hero {
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: 2.5rem 1.25rem 3.5rem;
+}
+@media (min-width: 1024px) {
+  .mjs-calm .calm-hero {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(3rem, 5vw, 6rem);
+    min-height: calc(100svh - 87px);
+    padding: clamp(3rem, 7vh, 5.5rem) clamp(2rem, 5vw, 6rem);
+  }
+}
+.mjs-calm .calm-hero-title {
+  font-family: var(--calm-font-display);
+  font-weight: 700;
+  font-size: clamp(2.5rem, 4.2vw + 1rem, 4.75rem);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  max-width: 12ch;
+}
+.mjs-calm .calm-hero-lede {
+  margin-top: 1.5rem;
+  max-width: 34ch;
+  font-size: clamp(1.25rem, 0.6vw + 1.1rem, 1.5625rem);
+  line-height: 1.5;
+  color: var(--calm-ink);
+}
+.mjs-calm .calm-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+  margin-top: 2.5rem;
+}
+.mjs-calm .calm-hero-actions .calm-link {
+  font-size: var(--calm-step-1);
+  font-weight: 400;
+}
+.mjs-calm .calm-btn-hero {
+  min-height: 4rem;
+  padding-inline: 2.25rem;
+  font-size: var(--calm-step-1);
+}
+.mjs-calm .calm-hero-figure {
+  width: 100%;
+  max-width: 30rem;
+  justify-self: center;
+}
+.mjs-calm .calm-hero-figure .calm-photo-frame {
+  aspect-ratio: 4 / 5;
+}
+@media (max-width: 1023px) {
+  .mjs-calm .calm-hero-figure .calm-photo-frame {
+    aspect-ratio: 4 / 3;
+  }
+  .mjs-calm .calm-hero-figure .calm-photo {
+    object-position: 50% 30%;
+  }
+}
+
 /* ── Navbar balok jati ── */
 .mjs-calm .calm-brand:focus-visible,
 .mjs-calm .calm-nav-link:focus-visible,
