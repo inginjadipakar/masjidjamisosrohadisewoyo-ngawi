@@ -27,7 +27,7 @@ function Probe() {
     <section ref={scope}>
       <div ref={line} data-testid="inlay" />
       <p data-reveal>Halo</p>
-      <img data-reveal="curtain" alt="foto" />
+      <img data-reveal="curtain" src="/media/image/aula.jpg" alt="foto" />
     </section>
   );
 }

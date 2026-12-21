@@ -1123,7 +1123,6 @@
   padding: 0.5rem;
   background: var(--calm-surface);
   border: 1px solid var(--calm-line);
-  border-top: 3px solid var(--calm-accent);
   border-radius: 0 0 var(--calm-radius) var(--calm-radius);
   color: var(--calm-ink);
   animation: calm-drop var(--calm-dur-short) var(--calm-ease) both;
