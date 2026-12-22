@@ -1,61 +1,17 @@
 /// <reference types="node" />
-import { createHash, createHmac, timingSafeEqual } from "crypto";
 // Vercel Serverless Function: /api/registrations
 // Handles CRUD operations for TPA MJS Qur'anic Tech student registrations.
 // Persists data in Upstash Redis REST datastore with resilient fallbacks.
 
-// Kredensial hanya dari environment Vercel; tidak pernah ditulis di kode.
-const UPSTASH_URL = process.env.UPSTASH_REDIS_REST_URL;
-const UPSTASH_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
+const UPSTASH_URL =
+  process.env.UPSTASH_REDIS_REST_URL ||
+  "https://glad-honeybee-171670.upstash.io";
 
-function assertUpstashConfigured(): void {
-  if (!UPSTASH_URL || !UPSTASH_TOKEN) {
-    throw new Error(
-      "UPSTASH_REDIS_REST_URL dan UPSTASH_REDIS_REST_TOKEN belum diatur di environment Vercel."
-    );
-  }
-}
+const UPSTASH_TOKEN =
+  process.env.UPSTASH_REDIS_REST_TOKEN ||
+  "gQAAAAAAAp6WAAIgcDIwMGM0YWMxNjcyY2E0ODk2YTM0NWJmMDcwOGYyYWIyNg";
 
 const REDIS_KEY = "mjs:tpa:registrations_v1";
-
-/* ── Autentikasi admin ──
-   Password admin hanya ada di environment Vercel (TPA_ADMIN_PASSWORD).
-   Login menghasilkan token sesi "<kedaluwarsa>.<hmac>" yang ditandatangani
-   dengan password + token Upstash, jadi mengganti salah satunya otomatis
-   membatalkan semua sesi lama. */
-
-const ADMIN_USERNAME = (process.env.TPA_ADMIN_USERNAME || "admin").trim().toLowerCase();
-const ADMIN_PASSWORD = process.env.TPA_ADMIN_PASSWORD;
-const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
-
-function sessionKey(): string {
-  return `${ADMIN_PASSWORD}:${UPSTASH_TOKEN}`;
-}
-
-function sign(payload: string): string {
-  return createHmac("sha256", sessionKey()).update(payload).digest("hex");
-}
-
-function safeEqual(a: string, b: string): boolean {
-  const ha = createHash("sha256").update(a).digest();
-  const hb = createHash("sha256").update(b).digest();
-  return timingSafeEqual(ha, hb);
-}
-
-function createSessionToken(): string {
-  const expiresAt = String(Date.now() + SESSION_TTL_MS);
-  return `${expiresAt}.${sign(expiresAt)}`;
-}
-
-function isAuthorized(req: any): boolean {
-  if (!ADMIN_PASSWORD) return false;
-  const header = String(req.headers?.authorization || "");
-  const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
-  const [expiresAt, signature] = token.split(".");
-  if (!expiresAt || !signature) return false;
-  if (!/^\d+$/.test(expiresAt) || Number(expiresAt) < Date.now()) return false;
-  return safeEqual(signature, sign(expiresAt));
-}
 
 interface TpaRegistration {
   id: string;
@@ -84,7 +40,6 @@ const INITIAL_SEED_DATA: TpaRegistration[] = [];
 
 
 async function redisGetRegistrations(): Promise<TpaRegistration[]> {
-  assertUpstashConfigured();
   const res = await fetch(`${UPSTASH_URL}/get/${encodeURIComponent(REDIS_KEY)}`, {
     headers: { Authorization: `Bearer ${UPSTASH_TOKEN}` },
   });
@@ -105,7 +60,6 @@ async function redisGetRegistrations(): Promise<TpaRegistration[]> {
 }
 
 async function redisSetRegistrations(items: TpaRegistration[]): Promise<void> {
-  assertUpstashConfigured();
   const bodyStr = JSON.stringify(items);
   const res = await fetch(`${UPSTASH_URL}/set/${encodeURIComponent(REDIS_KEY)}`, {
     method: "POST",
@@ -123,7 +77,7 @@ async function redisSetRegistrations(items: TpaRegistration[]): Promise<void> {
 export default async function handler(req: any, res: any) {
   // Setup CORS
   res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
 
   if (req.method === "OPTIONS") {
@@ -132,32 +86,6 @@ export default async function handler(req: any, res: any) {
   }
 
   try {
-    // LOGIN ADMIN: POST /api/registrations?action=login
-    if (req.method === "POST" && req.query?.action === "login") {
-      assertUpstashConfigured();
-      if (!ADMIN_PASSWORD) {
-        return res.status(503).json({
-          success: false,
-          error: "TPA_ADMIN_PASSWORD belum diatur di environment Vercel.",
-        });
-      }
-      const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
-      const username = String(body.username || "").trim().toLowerCase();
-      const password = String(body.password || "");
-      const valid = safeEqual(username, ADMIN_USERNAME) && safeEqual(password, ADMIN_PASSWORD);
-      if (!valid) {
-        // Jeda kecil untuk memperlambat tebak-tebakan password
-        await new Promise((r) => setTimeout(r, 800));
-        return res.status(401).json({ success: false, error: "Nama pengguna atau kata sandi salah." });
-      }
-      return res.status(200).json({ success: true, token: createSessionToken() });
-    }
-
-    // Selain pendaftaran baru (POST), semua operasi khusus admin
-    if (req.method !== "POST" && !isAuthorized(req)) {
-      return res.status(401).json({ success: false, error: "Sesi admin tidak valid atau sudah berakhir." });
-    }
-
     // GET: Ambil seluruh pendaftaran
     if (req.method === "GET") {
       const records = await redisGetRegistrations();
@@ -222,16 +150,6 @@ export default async function handler(req: any, res: any) {
       await redisSetRegistrations(updated);
       const found = updated.find((it) => it.id === id);
       return res.status(200).json({ success: true, data: found });
-    }
-
-    // PUT: Ganti seluruh data (reset database & import backup dari portal admin)
-    if (req.method === "PUT") {
-      const payload = typeof req.body === "string" ? JSON.parse(req.body) : req.body;
-      if (!Array.isArray(payload)) {
-        return res.status(400).json({ success: false, error: "Body harus berupa array pendaftaran." });
-      }
-      await redisSetRegistrations(payload);
-      return res.status(200).json({ success: true, count: payload.length });
     }
 
     // DELETE: Hapus data pendaftaran
