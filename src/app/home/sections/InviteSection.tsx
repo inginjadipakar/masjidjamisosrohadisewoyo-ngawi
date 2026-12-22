@@ -1,20 +1,41 @@
+import { useId } from "react";
 import { useDonation } from "../../donasi/DonationContext";
+import { KerawangPattern } from "../Kerawang";
 
 const PHOTOS = [
   { src: "/media/image/bg/bg%20(11).jpeg", alt: "Anak-anak dan pengurus berkumpul di ruang utama masjid", position: "50% 70%" },
   { src: "/media/image/bg/bg%20(5).jpeg", alt: "Jamaah ibu-ibu berfoto bersama di depan mihrab", position: "45% 60%" },
-  { src: "/media/image/bg/bg%20(8).jpeg", alt: "Pengurus berbincang dengan jamaah di dalam masjid", position: "22% 50%" },
+  { src: "/media/image/bg/bg%20(2).jpeg", alt: "Seorang anak berbicara di depan teman-temannya pada acara santunan", position: "50% 70%" },
 ];
 
 export function InviteSection() {
   const { openDonation } = useDonation();
+  const patternId = `ajakan${useId().replace(/:/g, "")}`;
   return (
-    <section id="cta-section" aria-labelledby="ajakan-judul" className="calm-section calm-joint calm-invite">
-      <div className="calm-invite-photos">
+    <section id="cta-section" aria-labelledby="ajakan-judul" className="calm-invite">
+      <div className="calm-section calm-invite-text">
+        <h2 id="ajakan-judul" data-reveal="lines" className="calm-h2">
+          Setiap langkah kecil menjadi amal yang terus mengalir.
+        </h2>
+        <div>
+          <p className="calm-prose">Bergabunglah bersama jamaah yang memilih untuk berbuat baik.</p>
+          <button type="button" onClick={() => openDonation()} className="calm-btn-primary mt-6">
+            Mari berbagi
+          </button>
+        </div>
+      </div>
+      {/* Tiga lengkung berjajar dengan dinding kerawang, seperti fasad masjid */}
+      <div className="calm-arcade">
+        <svg aria-hidden className="calm-arcade-wall">
+          <defs>
+            <KerawangPattern id={patternId} size={44} />
+          </defs>
+          <rect width="100%" height="100%" fill={`url(#${patternId})`} />
+        </svg>
         {PHOTOS.map((photo) => (
-          <div key={photo.src} className="calm-photo-frame">
+          <div key={photo.src} className="calm-arch">
             <img
-              data-reveal="curtain"
+              data-reveal="arch"
               src={photo.src}
               alt={photo.alt}
               loading="lazy"
@@ -23,19 +44,6 @@ export function InviteSection() {
             />
           </div>
         ))}
-      </div>
-      <div className="calm-invite-text">
-        <h2 id="ajakan-judul" data-reveal className="calm-h2">
-          Setiap langkah kecil menjadi amal yang terus mengalir.
-        </h2>
-        <p data-reveal className="calm-prose">
-          Bergabunglah bersama jamaah yang memilih untuk berbuat baik.
-        </p>
-        <div data-reveal className="mt-8">
-          <button type="button" onClick={() => openDonation()} className="calm-btn-primary">
-            Mari berbagi
-          </button>
-        </div>
       </div>
     </section>
   );

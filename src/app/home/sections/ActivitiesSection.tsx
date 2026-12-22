@@ -1,4 +1,5 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ChevronDown } from "lucide-react";
 import { ACTIVITIES } from "../../../data/kegiatan";
 import { useDonation } from "../../donasi/DonationContext";
@@ -7,51 +8,60 @@ import type { NavTarget } from "../navigation";
 export function ActivitiesSection({ onNavigate }: { onNavigate: (t: NavTarget) => void }) {
   const { openDonation } = useDonation();
   const [openId, setOpenId] = useState<number | null>(ACTIVITIES[0].id);
+  // Foto terakhir tetap tampil di layar lebar walau semua kegiatan ditutup.
+  const [shownId, setShownId] = useState(ACTIVITIES[0].id);
   const baseId = useId();
-  const shown = ACTIVITIES.find((a) => a.id === openId) ?? ACTIVITIES[0];
+
+  // Tinggi daftar berubah saat dibuka-tutup; titik gulir di bawahnya dihitung ulang.
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    ScrollTrigger.refresh();
+  }, [openId]);
+
+  const toggle = (id: number) => {
+    setOpenId(openId === id ? null : id);
+    setShownId(id);
+  };
 
   return (
-    <section id="program-section" aria-labelledby="kegiatan-judul" className="calm-section calm-joint calm-activities">
-      <div className="calm-activities-intro">
-        <h2 id="kegiatan-judul" data-reveal className="calm-h2">
+    <section id="program-section" aria-labelledby="kegiatan-judul" className="calm-section calm-activities">
+      <header className="calm-head">
+        <h2 id="kegiatan-judul" data-reveal="lines" className="calm-h2">
           Kegiatan yang bisa Anda ikuti
         </h2>
-        <p data-reveal className="calm-prose">
+        <p className="calm-prose">
           Setiap program dirancang dengan niat tulus: bukan sekadar kegiatan, tapi keberlanjutan kebaikan bagi umat.
         </p>
-        <figure className="calm-activities-figure">
-          <div className="calm-photo-frame calm-activities-photo">
-            <img
-              key={shown.id}
-              src={shown.image}
-              alt={shown.imageAlt}
-              loading="lazy"
-              className="calm-photo calm-fade-in"
-            />
-          </div>
-          <figcaption className="calm-caption">{shown.pillar}</figcaption>
-        </figure>
-      </div>
+      </header>
 
       <ul className="calm-disclosures">
         {ACTIVITIES.map((item) => {
           const open = openId === item.id;
           const panelId = `${baseId}-${item.id}`;
           return (
-            <li key={item.id} data-reveal className="calm-disclosure" data-open={open || undefined}>
+            <li key={item.id} className="calm-disclosure" data-open={open || undefined}>
               <h3>
                 <button
                   type="button"
                   aria-expanded={open}
                   aria-controls={panelId}
-                  onClick={() => setOpenId(open ? null : item.id)}
+                  onClick={() => toggle(item.id)}
                   className="calm-disclosure-toggle"
                 >
-                  <span className="calm-disclosure-meta">{item.pillar}</span>
                   <span className="calm-disclosure-title">{item.title}</span>
+                  <span className="calm-disclosure-meta">{item.pillar}</span>
                   <ChevronDown aria-hidden className="calm-disclosure-chevron" />
                 </button>
               </h3>
+              {item.id === shownId && (
+                <div className="calm-arch calm-activity-photo">
+                  <img src={item.image} alt={item.imageAlt} loading="lazy" className="calm-photo calm-arch-enter" />
+                </div>
+              )}
               {open && (
                 <div id={panelId} className="calm-disclosure-panel">
                   <p>{item.description}</p>

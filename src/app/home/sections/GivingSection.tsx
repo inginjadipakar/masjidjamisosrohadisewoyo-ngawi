@@ -8,9 +8,9 @@ import type { NavTarget } from "../navigation";
 
 const ZAKAT: NavTarget = { kind: "view", view: "zakat", hash: "zakat" };
 
-/** Foto asli per tujuan. Zakat sengaja tanpa foto: tempatnya diisi ajakan menghitung zakat. */
+/** Foto asli per tujuan. Zakat sengaja tanpa foto: lengkungnya diisi ikon kalkulator. */
 const PHOTOS: Partial<Record<DonationPurposeId, { src: string; alt: string; position?: string }>> = {
-  infak: { src: "/media/image/footerbg.png", alt: "Bangunan Masjid Jami Sosrohadisewoyo dilihat dari halaman depan" },
+  infak: { src: "/media/image/bg/bg%20(8).jpeg", alt: "Pengurus berbincang dengan jamaah di dalam masjid", position: "20% 50%" },
   wakaf: { src: "/media/image/bg/bg%20(3).jpeg", alt: "Mihrab masjid dengan ukiran kayu dan lampu", position: "50% 22%" },
   santunan: { src: "/media/image/bg/bg%20(1).jpeg", alt: "Pengurus dan anak-anak di depan spanduk santunan yatim", position: "50% 72%" },
 };
@@ -56,12 +56,12 @@ function AccountRow({ account }: { account: BankAccount }) {
 export function GivingSection({ onNavigate }: { onNavigate: (t: NavTarget) => void }) {
   const { openDonation } = useDonation();
   return (
-    <section id="donasi-section" aria-labelledby="donasi-judul" className="calm-section calm-joint calm-giving">
-      <header className="calm-giving-head">
-        <h2 id="donasi-judul" data-reveal className="calm-h2">
+    <section id="donasi-section" aria-labelledby="donasi-judul" className="calm-section calm-giving">
+      <header className="calm-head">
+        <h2 id="donasi-judul" data-reveal="lines" className="calm-h2">
           Ke mana kebaikan Anda mengalir
         </h2>
-        <blockquote data-reveal className="calm-verse">
+        <blockquote className="calm-verse">
           <p>
             "Perumpamaan orang yang menginfakkan hartanya di jalan Allah seperti sebutir biji yang menumbuhkan tujuh
             tangkai, pada setiap tangkai ada seratus biji..."
@@ -75,45 +75,48 @@ export function GivingSection({ onNavigate }: { onNavigate: (t: NavTarget) => vo
           const photo = PHOTOS[purpose.id];
           return (
             <li key={purpose.id} className="calm-purpose">
-              {photo ? (
-                <div className="calm-photo-frame calm-purpose-media">
+              <div className="calm-arch calm-purpose-media">
+                {photo ? (
                   <img
-                    data-reveal="curtain"
                     src={photo.src}
                     alt={photo.alt}
                     loading="lazy"
                     className="calm-photo"
                     style={{ objectPosition: photo.position }}
                   />
-                </div>
-              ) : (
-                <div className="calm-glass calm-purpose-media calm-purpose-zakat">
-                  <Calculator aria-hidden className="calm-purpose-zakat-icon" />
-                  <p>Belum yakin berapa zakat Anda? Hitung dulu dengan harga emas hari ini.</p>
-                  <button type="button" onClick={() => onNavigate(ZAKAT)} className="calm-link">
-                    Hitung zakat Anda dulu
-                  </button>
-                </div>
-              )}
-              <div data-reveal className="calm-purpose-text">
+                ) : (
+                  <Calculator aria-hidden className="calm-purpose-icon" />
+                )}
+              </div>
+              <div>
                 <h3 className="calm-purpose-name">{purpose.label}</h3>
                 <p className="calm-purpose-impact">{purpose.impact}</p>
-                <button
-                  type="button"
-                  onClick={() => openDonation({ purposeId: purpose.id })}
-                  className="calm-btn-secondary calm-purpose-cta"
-                  aria-label={`Donasi untuk ${purpose.label}`}
-                >
-                  {purpose.id === "zakat" ? "Bayar zakat" : "Donasi"}
-                </button>
+                {purpose.id === "zakat" && (
+                  <>
+                    <p className="calm-purpose-impact">
+                      Belum yakin berapa zakat Anda? Hitung dulu dengan harga emas hari ini.
+                    </p>
+                    <button type="button" onClick={() => onNavigate(ZAKAT)} className="calm-link">
+                      Hitung zakat Anda dulu
+                    </button>
+                  </>
+                )}
               </div>
+              <button
+                type="button"
+                onClick={() => openDonation({ purposeId: purpose.id })}
+                className="calm-btn-secondary calm-purpose-cta"
+                aria-label={`Donasi untuk ${purpose.label}`}
+              >
+                {purpose.id === "zakat" ? "Bayar zakat" : "Donasi"}
+              </button>
             </li>
           );
         })}
       </ul>
 
       <section aria-labelledby="rekening-judul" className="calm-accounts-frame">
-        <div className="calm-glass calm-accounts">
+        <div className="calm-accounts">
           <h3 id="rekening-judul" className="calm-accounts-title">
             Daftar rekening resmi
           </h3>

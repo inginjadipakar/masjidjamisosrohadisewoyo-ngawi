@@ -37,4 +37,6 @@ if (!Element.prototype.scrollIntoView) {
 import gsap from "gsap";
 afterAll(() => {
   gsap.ticker.sleep();
+  // ScrollTrigger punya timer sendiri (setInterval) bila komponen yang dites memakainya.
+  (gsap.core as any).globals().ScrollTrigger?.disable();
 });

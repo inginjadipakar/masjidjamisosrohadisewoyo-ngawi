@@ -31,7 +31,10 @@ test("beranda bebas klaim angka dan foto stok", () => {
 
 test("tidak ada foto yang dipakai dua kali di beranda", () => {
   const { container } = renderHome();
-  const srcs = [...container.querySelectorAll("img")].map((i) => i.getAttribute("src"));
+  // Jendela lengkung pilar (aria-hidden) mengulang foto tiap pilar; hanya salah satunya yang tampil per ukuran layar.
+  const srcs = [...container.querySelectorAll("img")]
+    .filter((i) => !i.closest("[aria-hidden]"))
+    .map((i) => i.getAttribute("src"));
   expect(new Set(srcs).size).toBe(srcs.length);
 });
 
