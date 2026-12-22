@@ -1,3 +1,4 @@
+import { foto } from "../../../lib/foto";
 import { useId, useRef } from "react";
 import { useDonation } from "../../donasi/DonationContext";
 import { KerawangPattern } from "../Kerawang";
@@ -22,7 +23,7 @@ export function HeroSection({ onExplore }: { onExplore: () => void }) {
             <div className="calm-gate-scene" data-gate="scene">
               <img
                 data-gate="facade"
-                src="/media/image/footerbg.png"
+                {...foto("/media/image/footerbg.png", "(max-width: 767px) 230vw, 100vw")}
                 alt="Masjid Jami Sosrohadisewoyo dilihat dari halaman depan, dengan deretan lengkung berkerawang putih"
                 width={1360}
                 height={810}
@@ -63,7 +64,7 @@ export function HeroSection({ onExplore }: { onExplore: () => void }) {
         <figure className="calm-gate-inside" data-gate="inside">
           <img
             data-gate="hall"
-            src="/media/image/bg/bg%20(6).jpeg"
+            {...foto("/media/image/bg/bg%20(6).jpeg", "(max-width: 767px) 385vw, 100vw")}
             alt="Jamaah perempuan berkumpul di ruang utama masjid yang berkarpet hijau"
             width={1280}
             height={720}

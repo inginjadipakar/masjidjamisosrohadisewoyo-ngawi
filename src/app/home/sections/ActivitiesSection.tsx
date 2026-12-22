@@ -1,3 +1,4 @@
+import { foto } from "../../../lib/foto";
 import { useEffect, useId, useRef, useState } from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ChevronDown } from "lucide-react";
@@ -59,7 +60,7 @@ export function ActivitiesSection({ onNavigate }: { onNavigate: (t: NavTarget) =
               </h3>
               {item.id === shownId && (
                 <div className="calm-arch calm-activity-photo">
-                  <img src={item.image} alt={item.imageAlt} loading="lazy" className="calm-photo calm-arch-enter" />
+                  <img {...foto(item.image, [384, 540])} alt={item.imageAlt} loading="lazy" className="calm-photo calm-arch-enter" />
                 </div>
               )}
               {open && (

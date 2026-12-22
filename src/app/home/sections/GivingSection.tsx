@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Calculator, Check, Copy } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import { BANK_ACCOUNTS, DONATION_PURPOSES, formatAccountNo } from "../../../data/donasi";
 import type { BankAccount, DonationPurposeId } from "../../../data/donasi";
 import { copyText } from "../../../lib/clipboard";
@@ -8,11 +8,12 @@ import type { NavTarget } from "../navigation";
 
 const ZAKAT: NavTarget = { kind: "view", view: "zakat", hash: "zakat" };
 
-/** Foto asli per tujuan. Zakat sengaja tanpa foto: lengkungnya diisi ikon kalkulator. */
-const PHOTOS: Partial<Record<DonationPurposeId, { src: string; alt: string; position?: string }>> = {
+/** Foto asli per tujuan, kecuali zakat: beras dari Unsplash (Cindy Bissig). */
+const PHOTOS: Record<DonationPurposeId, { src: string; alt: string; position?: string }> = {
   infak: { src: "/media/image/bg/bg%20(8).jpeg", alt: "Pengurus berbincang dengan jamaah di dalam masjid", position: "20% 50%" },
   wakaf: { src: "/media/image/bg/bg%20(3).jpeg", alt: "Mihrab masjid dengan ukiran kayu dan lampu", position: "50% 22%" },
   santunan: { src: "/media/image/bg/bg%20(1).jpeg", alt: "Pengurus dan anak-anak di depan spanduk santunan yatim", position: "50% 72%" },
+  zakat: { src: "/media/image/unsplash/beras-480.webp", alt: "Segenggam beras di telapak tangan" },
 };
 
 /** Rekening yang tampil di beranda. BUMM untuk pembayaran layanan, tampil di footer. */
@@ -61,13 +62,6 @@ export function GivingSection({ onNavigate }: { onNavigate: (t: NavTarget) => vo
         <h2 id="donasi-judul" data-reveal="lines" className="calm-h2">
           Ke mana kebaikan Anda mengalir
         </h2>
-        <blockquote className="calm-verse">
-          <p>
-            "Perumpamaan orang yang menginfakkan hartanya di jalan Allah seperti sebutir biji yang menumbuhkan tujuh
-            tangkai, pada setiap tangkai ada seratus biji..."
-          </p>
-          <footer>QS Al-Baqarah: 261</footer>
-        </blockquote>
       </header>
 
       <ul className="calm-purposes">
@@ -76,17 +70,13 @@ export function GivingSection({ onNavigate }: { onNavigate: (t: NavTarget) => vo
           return (
             <li key={purpose.id} className="calm-purpose">
               <div className="calm-arch calm-purpose-media">
-                {photo ? (
-                  <img
-                    src={photo.src}
-                    alt={photo.alt}
-                    loading="lazy"
-                    className="calm-photo"
-                    style={{ objectPosition: photo.position }}
-                  />
-                ) : (
-                  <Calculator aria-hidden className="calm-purpose-icon" />
-                )}
+                <img
+                  src={photo.src}
+                  alt={photo.alt}
+                  loading="lazy"
+                  className="calm-photo"
+                  style={{ objectPosition: photo.position }}
+                />
               </div>
               <div>
                 <h3 className="calm-purpose-name">{purpose.label}</h3>

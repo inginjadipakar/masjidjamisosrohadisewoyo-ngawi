@@ -68,6 +68,14 @@ export function useCalmReveal(scope: RefObject<HTMLElement | null>): void {
               // Jendela terangkat berurutan, dari subuh ke isya.
               gsap.from(el.children, { y: 70, opacity: 0, duration: 1.1, ease: "expo.out", stagger: 0.09, scrollTrigger: trigger });
               break;
+            case "drift":
+              // Foto latar bergeser lebih lambat dari halaman.
+              gsap.fromTo(
+                el,
+                { yPercent: -7, scale: 1.16 },
+                { yPercent: 7, scale: 1.16, ease: "none", scrollTrigger: { trigger: el.parentElement, start: "top bottom", end: "bottom top", scrub: 0.5 } }
+              );
+              break;
             case "ink":
               // Kata demi kata menebal mengikuti gulir, seperti dibaca pelan.
               SplitText.create(el, {

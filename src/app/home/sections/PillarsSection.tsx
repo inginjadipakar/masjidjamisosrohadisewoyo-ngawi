@@ -1,3 +1,4 @@
+import { foto } from "../../../lib/foto";
 import { useId, useRef } from "react";
 import { ArrowRight } from "lucide-react";
 import { PILLARS } from "../../../data/pilar";
@@ -32,7 +33,7 @@ export function PillarsSection({ onNavigate }: { onNavigate: (t: NavTarget) => v
           </svg>
           <div data-pane className="calm-window-pane">
             {PILLARS.map((pillar) => (
-              <img key={pillar.id} src={pillar.image} alt="" loading="lazy" style={{ objectPosition: pillar.imagePosition }} />
+              <img key={pillar.id} {...foto(pillar.image, [440, 620])} alt="" loading="lazy" style={{ objectPosition: pillar.imagePosition }} />
             ))}
           </div>
         </div>
@@ -42,7 +43,7 @@ export function PillarsSection({ onNavigate }: { onNavigate: (t: NavTarget) => v
         {PILLARS.map((pillar, i) => (
           <article key={pillar.id} id={`pilar-${i}`} className="calm-pillar">
             <div className="calm-pillar-photo">
-              <img src={pillar.image} alt={pillar.imageAlt} loading="lazy" style={{ objectPosition: pillar.imagePosition }} />
+              <img {...foto(pillar.image, [350, 420])} alt={pillar.imageAlt} loading="lazy" style={{ objectPosition: pillar.imagePosition }} />
             </div>
             <div className="calm-pillar-text">
               <h2 data-reveal="lines" className="calm-pillar-name">{pillar.name}</h2>

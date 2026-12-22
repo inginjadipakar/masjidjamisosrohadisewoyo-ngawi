@@ -1,3 +1,4 @@
+import { foto } from "../../../lib/foto";
 import { useId } from "react";
 import { useDonation } from "../../donasi/DonationContext";
 import { KerawangPattern } from "../Kerawang";
@@ -35,7 +36,7 @@ export function InviteSection() {
         {PHOTOS.map((photo) => (
           <div key={photo.src} className="calm-arch">
             <img
-              src={photo.src}
+              {...foto(photo.src, [453, 640])}
               alt={photo.alt}
               loading="lazy"
               className="calm-photo"

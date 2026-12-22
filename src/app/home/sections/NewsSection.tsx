@@ -1,3 +1,4 @@
+import { foto } from "../../../lib/foto";
 import { useRef } from "react";
 import { useNewsPreview } from "../newsPreview";
 import { NEWS, formatTanggal } from "../../../data/berita";
@@ -29,7 +30,7 @@ export function NewsSection() {
           </ol>
           <div ref={preview} aria-hidden className="calm-arch calm-news-preview">
             {NEWS.map((item) => (
-              <img key={item.id} src={item.image} alt="" loading="lazy" className="calm-photo" />
+              <img key={item.id} {...foto(item.image, [240, 320])} alt="" loading="lazy" className="calm-photo" />
             ))}
           </div>
         </div>

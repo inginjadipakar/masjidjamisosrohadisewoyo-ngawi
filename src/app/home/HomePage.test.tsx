@@ -23,10 +23,16 @@ const renderHome = () =>
     </DonationProvider>
   );
 
-test("beranda bebas klaim angka dan foto stok", () => {
+test("beranda bebas klaim angka; foto stok hanya untuk suasana, bukan masjid atau jamaah", () => {
   const { container } = renderHome();
   expect(container.textContent).not.toMatch(/1\.000|seribu|ribuan/i);
-  for (const img of container.querySelectorAll("img")) expect(img.getAttribute("src")).not.toMatch(/unsplash|^https?:/);
+  const srcs = [...container.querySelectorAll("img")].map((img) => img.getAttribute("src") ?? "");
+  for (const src of srcs) expect(src).not.toMatch(/^https?:/);
+  // Diizinkan pemilik 2026-12-22: tangkai padi (ayat sedekah) dan beras (zakat).
+  expect(srcs.filter((src) => src.includes("unsplash")).sort()).toEqual([
+    "/media/image/unsplash/beras-480.webp",
+    "/media/image/unsplash/padi-1280.webp",
+  ]);
 });
 
 test("tidak ada foto yang dipakai dua kali di beranda", () => {

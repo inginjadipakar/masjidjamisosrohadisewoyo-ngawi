@@ -1086,17 +1086,63 @@
   height: clamp(13rem, 46vw, 40rem);
 }
 
-/* ── Donasi: daftar tujuan di kiri, rekening di kanan ── */
+/* ── Ayat sedekah: foto padi selebar layar ── */
+.mjs-calm .calm-verse {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: min(48rem, 92svh);
+  overflow: clip;
+}
+.mjs-calm .calm-verse > .calm-photo {
+  position: absolute;
+  inset: 0;
+  object-position: 68% 50%;
+}
+.mjs-calm .calm-verse::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(to top, rgb(6 32 25 / 0.94) 12%, rgb(6 32 25 / 0.6) 55%, rgb(6 32 25 / 0.1));
+}
+.mjs-calm .calm-verse blockquote {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+  padding: 14rem 1.25rem 3.5rem;
+}
 .mjs-calm .calm-verse p {
-  max-width: 48ch;
-  line-height: 1.6;
+  max-width: 24ch;
+  font-weight: 700;
+  font-size: clamp(1.625rem, 3.3vw, 3.125rem);
+  line-height: 1.22;
+  letter-spacing: -0.025em;
 }
 .mjs-calm .calm-verse footer {
-  margin-top: 0.5rem;
-  color: var(--calm-accent);
+  margin-top: 1.5rem;
+  color: var(--calm-gold);
   font-weight: 700;
-  font-size: var(--calm-step--1);
+  font-size: var(--calm-step-0);
 }
+@media (min-width: 1024px) {
+  .mjs-calm .calm-verse {
+    align-items: center;
+  }
+  .mjs-calm .calm-verse > .calm-photo {
+    object-position: 50% 40%;
+  }
+  .mjs-calm .calm-verse::before {
+    background: linear-gradient(to right, rgb(6 32 25 / 0.92) 20%, rgb(6 32 25 / 0.55) 52%, transparent 78%);
+  }
+  .mjs-calm .calm-verse blockquote {
+    padding: 6rem clamp(2rem, 5vw, 5rem);
+  }
+}
+
+/* ── Donasi: daftar tujuan di kiri, rekening di kanan ── */
 .mjs-calm .calm-purposes {
   margin-top: clamp(2.5rem, 5vw, 4.5rem);
 }
@@ -1113,14 +1159,6 @@
 .mjs-calm .calm-purpose-media {
   display: grid;
   aspect-ratio: 5 / 7;
-}
-.mjs-calm .calm-purpose-icon {
-  place-self: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  margin-top: 1.5rem;
-  color: var(--calm-gold);
-  stroke-width: 1.5;
 }
 .mjs-calm .calm-purpose-name {
   font-weight: 800;
