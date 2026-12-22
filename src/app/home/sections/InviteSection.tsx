@@ -5,7 +5,7 @@ import { KerawangPattern } from "../Kerawang";
 
 const PHOTOS = [
   { src: "/media/image/bg/bg%20(11).jpeg", alt: "Anak-anak dan pengurus berkumpul di ruang utama masjid", position: "50% 70%" },
-  { src: "/media/image/bg/bg%20(5).jpeg", alt: "Jamaah ibu-ibu berfoto bersama di depan mihrab", position: "45% 60%" },
+  { src: "/media/image/wedding/WhatsApp_Image_2026-08-06_at_10.12.06__1_.jpeg", alt: "Pengantin berbusana Jawa diapit keluarganya di bawah gapura janur", position: "56% 50%" },
   { src: "/media/image/bg/bg%20(2).jpeg", alt: "Seorang anak berbicara di depan teman-temannya pada acara santunan", position: "50% 70%" },
 ];
 

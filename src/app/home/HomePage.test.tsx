@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { act, render } from "@testing-library/react";
 import { DonationProvider } from "../donasi/DonationContext";
 import { HomePage } from "./HomePage";
@@ -42,6 +44,9 @@ test("tidak ada foto yang dipakai dua kali di beranda", () => {
     .filter((i) => !i.closest("[aria-hidden]"))
     .map((i) => i.getAttribute("src"));
   expect(new Set(srcs).size).toBe(srcs.length);
+  // Isi berkas dibandingkan juga: beberapa foto tersimpan dua kali dengan nama berbeda.
+  const isi = srcs.map((src) => createHash("md5").update(readFileSync(`public${decodeURI(src!)}`)).digest("hex"));
+  expect(new Set(isi).size).toBe(isi.length);
 });
 
 test("reduced motion: tidak ada elemen yang tertinggal tersembunyi", async () => {

@@ -14,7 +14,7 @@ const HD: Record<string, [nama: string, lebar: number, tinggi: number]> = {
   "/media/image/aula.jpg": ["aula", 1360, 713],
   "/media/image/bg/bg%20(9).jpeg": ["kelas", 1280, 720],
   "/media/image/bg/bg%20(7).jpeg": ["pelatihan", 720, 1280],
-  "/media/image/bg/bg%20(5).jpeg": ["jamaah-mihrab", 1280, 720],
+  "/media/image/wedding/WhatsApp_Image_2026-08-06_at_10.12.06__1_.jpeg": ["keluarga-janur", 1280, 853],
   "/media/image/bg/bg%20(11).jpeg": ["anak-anak", 1280, 720],
 };
 
