@@ -36,7 +36,7 @@ function matahari(jd: number) {
   return { dek: deg(Math.asin(Math.sin(e) * Math.sin(l))), eq };
 }
 
-export function hitungWaktuShalat({ tahun, bulan, hari }: TanggalWib): WaktuShalat[] {
+function hitungHari({ tahun, bulan, hari }: TanggalWib): { terbit: number; waktu: WaktuShalat[] } {
   // Hari Julian pada tengah hari WIB
   const jd = Date.UTC(tahun, bulan - 1, hari, 12 - ZONA) / 86400000 + 2440587.5;
   const { dek, eq } = matahari(jd);
@@ -52,14 +52,17 @@ export function hitungWaktuShalat({ tahun, bulan, hari }: TanggalWib): WaktuShal
   const tinggiAshar = deg(Math.atan(1 / (1 + Math.tan(rad(Math.abs(LINTANG - dek))))));
   const keMenit = (jam: number) => Math.ceil(jam * 60) + IHTIYAT;
   // Dzuhur dan maghrib ditambah semenit: dibandingkan jadwal resmi 2026, tanpa itu keduanya cenderung mendahului.
-  return [
+  const waktu: WaktuShalat[] = [
     { nama: "Subuh", menit: keMenit(tengah - selisih(-20)) },
     { nama: "Dzuhur", menit: keMenit(tengah) + 1 },
     { nama: "Ashar", menit: keMenit(tengah + selisih(tinggiAshar)) },
     { nama: "Maghrib", menit: keMenit(tengah + selisih(-0.8333)) + 1 },
     { nama: "Isya", menit: keMenit(tengah + selisih(-18)) },
   ];
+  return { waktu, terbit: Math.floor((tengah - selisih(-0.8333)) * 60) - IHTIYAT };
 }
+
+export const hitungWaktuShalat = (tanggal: TanggalWib): WaktuShalat[] => hitungHari(tanggal).waktu;
 
 /** Tanggal dan menit berjalan menurut WIB, apa pun zona waktu perangkatnya. */
 export function sekarangWib(now: Date): TanggalWib & { menit: number } {
@@ -70,6 +73,14 @@ export function sekarangWib(now: Date): TanggalWib & { menit: number } {
     hari: w.getUTCDate(),
     menit: w.getUTCHours() * 60 + w.getUTCMinutes(),
   };
+}
+
+/** Suasana langit saat ini. Setelah matahari terbit langit sudah terang, jadi memakai suasana dzuhur. */
+export function suasanaSekarang(now: Date): NamaShalat {
+  const kini = sekarangWib(now);
+  const { terbit, waktu } = hitungHari(kini);
+  const terakhir = [...waktu].reverse().find((w) => w.menit <= kini.menit)?.nama ?? "Isya";
+  return terakhir === "Subuh" && kini.menit >= terbit ? "Dzuhur" : terakhir;
 }
 
 /** Shalat berikutnya; setelah isya, subuh esok hari. */

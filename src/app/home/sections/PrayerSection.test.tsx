@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { PrayerSection } from "./PrayerSection";
 
 afterEach(() => vi.useRealTimers());
@@ -20,4 +20,15 @@ test("lokasi masjid ada bersama waktu shalat", () => {
     "href",
     expect.stringContaining("google.com/maps/dir")
   );
+});
+
+test("latar mengikuti jam sekarang; menyentuh waktu lain memperlihatkan suasananya", () => {
+  vi.useFakeTimers({ now: new Date("2026-12-22T16:00:00+07:00") });
+  const { container } = render(<PrayerSection />);
+  const section = container.querySelector("section");
+  expect(section).toHaveAttribute("data-suasana", "ashar");
+  fireEvent.pointerEnter(screen.getAllByRole("listitem")[0]);
+  expect(section).toHaveAttribute("data-suasana", "subuh");
+  fireEvent.pointerLeave(screen.getByRole("list"));
+  expect(section).toHaveAttribute("data-suasana", "ashar");
 });

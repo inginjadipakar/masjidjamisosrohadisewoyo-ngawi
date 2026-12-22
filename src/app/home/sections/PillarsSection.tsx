@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { PILLARS } from "../../../data/pilar";
 import { archPath } from "../arch";
 import { KerawangPattern } from "../Kerawang";
+import { Latar } from "../Latar";
 import type { NavTarget } from "../navigation";
 import { usePillarWindow } from "../pillarMotion";
 
@@ -20,6 +21,7 @@ export function PillarsSection({ onNavigate }: { onNavigate: (t: NavTarget) => v
 
   return (
     <section ref={root} id="pilar-section" aria-label="Tiga pilar masjid" className="calm-pillars">
+      <Latar nama="daun" lekat />
       {/* Jendela bersama untuk layar lebar. Foto yang sama, beserta teks alternatifnya, ada di tiap pilar. */}
       <div aria-hidden="true" className="calm-window-track">
         <div className="calm-window">

@@ -1,5 +1,6 @@
 import { foto } from "../../../lib/foto";
 import { useRef } from "react";
+import { Latar } from "../Latar";
 import { useNewsPreview } from "../newsPreview";
 import { NEWS, formatTanggal } from "../../../data/berita";
 
@@ -9,6 +10,7 @@ export function NewsSection() {
   useNewsPreview(list, preview);
   return (
     <section id="berita-section" aria-labelledby="berita-judul" className="calm-news">
+      <Latar nama="awan" />
       <div className="calm-section">
         <h2 id="berita-judul" data-reveal="lines" className="calm-h2">
           Berita & aktivitas

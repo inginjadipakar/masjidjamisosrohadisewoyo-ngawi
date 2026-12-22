@@ -1,4 +1,4 @@
-import { formatJam, formatSisa, hitungWaktuShalat, sekarangWib, shalatBerikutnya } from "./shalat";
+import { formatJam, formatSisa, hitungWaktuShalat, sekarangWib, shalatBerikutnya, suasanaSekarang } from "./shalat";
 
 // Acuan: jadwal Kemenag Kab. Ngawi (lewat api.myquran.com, diambil 2026-12-22).
 test.each([
@@ -32,4 +32,17 @@ test("format sisa waktu", () => {
   expect(formatSisa(125)).toBe("2 jam 5 menit");
   expect(formatSisa(60)).toBe("1 jam");
   expect(formatSisa(7)).toBe("7 menit");
+});
+
+// 22 Desember 2026: subuh 03.53, terbit 05.13, dzuhur 11.36, ashar 15.02, maghrib 17.53, isya 19.08.
+test.each([
+  ["02:00", "Isya"],
+  ["04:30", "Subuh"],
+  ["05:30", "Dzuhur"],
+  ["12:30", "Dzuhur"],
+  ["16:00", "Ashar"],
+  ["18:15", "Maghrib"],
+  ["21:00", "Isya"],
+])("suasana langit pukul %s adalah %s", (jam, suasana) => {
+  expect(suasanaSekarang(new Date(`2026-12-22T${jam}:00+07:00`))).toBe(suasana);
 });

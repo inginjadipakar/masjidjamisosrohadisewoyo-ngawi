@@ -30,11 +30,9 @@ test("beranda bebas klaim angka; foto stok hanya untuk suasana, bukan masjid ata
   expect(container.textContent).not.toMatch(/1\.000|seribu|ribuan/i);
   const srcs = [...container.querySelectorAll("img")].map((img) => img.getAttribute("src") ?? "");
   for (const src of srcs) expect(src).not.toMatch(/^https?:/);
-  // Diizinkan pemilik 2026-12-22: tangkai padi (ayat sedekah) dan beras (zakat).
-  expect(srcs.filter((src) => src.includes("unsplash")).sort()).toEqual([
-    "/media/image/unsplash/beras-480.webp",
-    "/media/image/unsplash/padi-1280.webp",
-  ]);
+  // Diizinkan pemilik 2026-12-22: langit, daun, tangkai padi, dan beras.
+  for (const src of srcs.filter((src) => src.includes("unsplash")))
+    expect(src).toMatch(/unsplash\/(awan-lebar|daun-lebar|padi-1280|beras-480|suasana\/(ikon-)?[a-z]+(-lebar)?)\.webp$/);
 });
 
 test("tidak ada foto yang dipakai dua kali di beranda", () => {
