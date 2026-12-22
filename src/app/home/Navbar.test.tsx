@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { DonationProvider } from "../donasi/DonationContext";
 import { Navbar } from "./Navbar";
@@ -76,4 +76,24 @@ test("menu HP dibuka lagi dalam keadaan semua grup tertutup", async () => {
   await user.keyboard("{Escape}");
   await user.click(menu);
   expect(within(mobile()).getByRole("button", { name: "Baitul Muamalah" })).toHaveAttribute("aria-expanded", "false");
+});
+
+test("diarahkan dengan tetikus: panel terbuka, klik membiarkannya terbuka, klik lagi menutup", async () => {
+  const { user } = setup();
+  const trigger = within(desktop()).getByRole("button", { name: "Baitullah" });
+  await user.hover(trigger);
+  await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "true"));
+  await user.click(trigger);
+  expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await user.click(trigger);
+  expect(trigger).toHaveAttribute("aria-expanded", "false");
+});
+
+test("menu HP mengunci gulir halaman dan melepasnya saat ditutup", async () => {
+  const { user } = setup();
+  const menu = screen.getByRole("button", { name: "Menu" });
+  await user.click(menu);
+  expect(document.documentElement.style.overflow).toBe("hidden");
+  await user.click(menu);
+  expect(document.documentElement.style.overflow).toBe("");
 });
