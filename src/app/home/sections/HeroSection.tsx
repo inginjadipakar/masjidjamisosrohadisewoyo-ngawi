@@ -30,7 +30,7 @@ export function HeroSection({ onExplore }: { onExplore: () => void }) {
                 className="calm-gate-facade"
               />
             </div>
-            <div className="calm-gate-heading">
+            <div className="calm-gate-heading" data-gate="heading">
               <h1 id="hero-judul" data-gate="title" className="calm-gate-title">
                 Rumah Allah yang terbuka untuk semua.
               </h1>
@@ -69,7 +69,11 @@ export function HeroSection({ onExplore }: { onExplore: () => void }) {
             height={720}
             className="calm-gate-hall"
           />
-          <figcaption className="calm-gate-caption">Jamaah berkumpul di ruang utama masjid.</figcaption>
+          <figcaption className="calm-gate-caption">
+            <span className="calm-gate-caption-mask">
+              <span data-gate="caption">Jamaah berkumpul di ruang utama masjid.</span>
+            </span>
+          </figcaption>
         </figure>
       </div>
     </section>

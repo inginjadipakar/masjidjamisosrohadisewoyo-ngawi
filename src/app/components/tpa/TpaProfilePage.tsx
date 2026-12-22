@@ -1264,7 +1264,7 @@ export default function TpaProfilePage({ onBackToHome, onNavigateToAdmin }: TpaP
               <div className="rounded-2xl overflow-hidden border border-slate-700 bg-slate-800 h-44 relative shadow-inner">
                 <iframe
                   title="Peta Lokasi Masjid Jami Sosrohadisewoyo"
-                  src="https://maps.google.com/maps?q=Jalan%20Monginsidi%20No.%2051%20Pelem%20Ngawi&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                  src="https://maps.google.com/maps?q=Masjid%20Jami%20Sosrohadisewoyo%20Ngawi&t=&z=16&ie=UTF8&iwloc=&output=embed"
                   className="w-full h-full border-0 filter grayscale contrast-125 opacity-80"
                   loading="lazy"
                 />

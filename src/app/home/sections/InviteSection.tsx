@@ -25,7 +25,7 @@ export function InviteSection() {
         </div>
       </div>
       {/* Tiga lengkung berjajar dengan dinding kerawang, seperti fasad masjid */}
-      <div className="calm-arcade">
+      <div data-reveal="arcade" className="calm-arcade">
         <svg aria-hidden className="calm-arcade-wall">
           <defs>
             <KerawangPattern id={patternId} size={44} />
@@ -35,7 +35,6 @@ export function InviteSection() {
         {PHOTOS.map((photo) => (
           <div key={photo.src} className="calm-arch">
             <img
-              data-reveal="arch"
               src={photo.src}
               alt={photo.alt}
               loading="lazy"

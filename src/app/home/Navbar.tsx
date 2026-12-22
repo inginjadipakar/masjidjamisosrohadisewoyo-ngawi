@@ -65,6 +65,20 @@ export function Navbar({ onNavigate, onHome }: NavbarProps) {
     };
   }, [openGroup, mobileOpen]);
 
+  // Bilah menyingkir saat membaca ke bawah dan kembali begitu digulir ke atas.
+  const [tucked, setTucked] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 8) return;
+      setTucked(y > last && y > 400);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const go = (target: NavTarget) => {
     setOpenGroup(null);
     setMobileOpen(false);
@@ -78,7 +92,10 @@ export function Navbar({ onNavigate, onHome }: NavbarProps) {
   };
 
   return (
-    <header className="mjs-calm calm-navbar fixed inset-x-0 top-0 z-[60]">
+    <header
+      data-tucked={(tucked && openGroup === null && !mobileOpen) || undefined}
+      className="mjs-calm calm-navbar fixed inset-x-0 top-0 z-[60]"
+    >
       <div className="calm-navbar-bar">
         <div className="flex h-14 items-center justify-between gap-4 pl-4 pr-2 lg:h-[68px] lg:pl-6 lg:pr-3">
           <button

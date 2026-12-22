@@ -45,8 +45,8 @@ export function PillarsSection({ onNavigate }: { onNavigate: (t: NavTarget) => v
               <img src={pillar.image} alt={pillar.imageAlt} loading="lazy" style={{ objectPosition: pillar.imagePosition }} />
             </div>
             <div className="calm-pillar-text">
-              <h2 className="calm-pillar-name">{pillar.name}</h2>
-              <p className="calm-pillar-sub">{pillar.subtitle}</p>
+              <h2 data-reveal="lines" className="calm-pillar-name">{pillar.name}</h2>
+              <p data-reveal="lines" className="calm-pillar-sub">{pillar.subtitle}</p>
               <p className="calm-pillar-desc">{pillar.description}</p>
               <ul className="calm-pillar-programs" aria-label={`Program ${pillar.name}`}>
                 {pillar.programs.map(({ label, to }) => (

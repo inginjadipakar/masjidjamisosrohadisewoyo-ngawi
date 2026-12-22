@@ -30,7 +30,6 @@
   --calm-accent-ink: #ffffff;
   /* Emas mihrab: hanya untuk aksi utama dan sorotan di bidang hijau */
   --calm-action: #efb72f;
-  --calm-action-hover: #dfa418;
   --calm-action-ink: #12241d;
   --calm-gold: #efb72f;
   --calm-line: #d5ded8;
@@ -240,6 +239,9 @@
 
 /* Tombol: pil hijau untuk satu aksi utama */
 .mjs-calm .calm-btn-primary {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -253,15 +255,35 @@
   font-weight: 700;
   line-height: 1.25;
   text-align: center;
-  transition: background-color var(--calm-dur-short) var(--calm-ease), translate var(--calm-dur-short) var(--calm-ease);
+  transition: color var(--calm-dur-short) var(--calm-ease), translate var(--calm-dur-short) var(--calm-ease);
 }
 @media (min-width: 30rem) {
   .mjs-calm .calm-btn-primary {
     padding: 0 2rem;
   }
 }
-.mjs-calm .calm-btn-primary:hover {
-  background: var(--calm-action-hover);
+/* Isian hijau naik dengan tepi melengkung */
+.mjs-calm .calm-btn-primary::before {
+  content: "";
+  position: absolute;
+  inset: -40% -8% -10%;
+  z-index: -1;
+  border-radius: 50% 50% 0 0 / 60% 60% 0 0;
+  background: var(--calm-btn-fill, var(--calm-teak));
+  transform: translateY(105%);
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mjs-calm .calm-btn-primary:hover {
+    color: var(--calm-btn-fill-ink, var(--calm-on-teak));
+  }
+  .mjs-calm .calm-btn-primary:hover::before {
+    transform: none;
+  }
+}
+.mjs-calm.calm-footer {
+  --calm-btn-fill: var(--calm-on-teak);
+  --calm-btn-fill-ink: var(--calm-ink);
 }
 .mjs-calm .calm-btn-primary:active {
   translate: 0 1px;
@@ -349,6 +371,24 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* ── Pembuka: tirai hijau yang membuka lewat lengkung ── */
+.calm-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.calm-intro path:first-child {
+  fill: #0a3b2f;
+}
+.calm-intro path:last-child {
+  fill: none;
+  stroke: #efb72f;
+  stroke-width: 2;
 }
 
 /* ── Hero: masuk lewat lengkung fasad ── */
@@ -458,10 +498,22 @@
 .mjs-calm .calm-gate-caption {
   position: absolute;
   inset: auto 0 0;
-  padding: 5rem 1.25rem 1.5rem;
-  background: linear-gradient(to top, rgb(14 30 23 / 0.82), transparent);
+  padding: 9rem 1.25rem 2rem;
+  background: linear-gradient(to top, rgb(6 32 25 / 0.88), rgb(6 32 25 / 0.45) 45%, transparent);
   color: #fff;
-  font-weight: 600;
+  font-weight: 800;
+  font-size: clamp(2rem, 4.6vw, 4.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+.mjs-calm .calm-gate-caption-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.14em;
+}
+.mjs-calm .calm-gate-caption-mask > span {
+  display: block;
+  max-width: 15ch;
 }
 @media (min-width: 768px) {
   .mjs-calm .calm-gate-facade {
@@ -486,8 +538,7 @@
     padding: 1.25rem clamp(2rem, 5vw, 5rem);
   }
   .mjs-calm .calm-gate-caption {
-    padding: 8rem clamp(2rem, 5vw, 5rem) 2.5rem;
-    font-size: var(--calm-step-1);
+    padding: 12rem clamp(2rem, 5vw, 5rem) 3.5rem;
   }
 }
 /* Keadaan hidup: dipasang JS hanya bila gerak diizinkan */
@@ -539,6 +590,15 @@
   line-height: 1.7;
   color: var(--calm-ink-soft);
 }
+.mjs-calm .calm-lead {
+  font-weight: 600;
+  font-size: clamp(1.375rem, 2.1vw, 1.875rem);
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+}
+.mjs-calm .calm-lead + .calm-prose {
+  margin-top: 1.75rem;
+}
 .mjs-calm .calm-prose + .calm-prose {
   margin-top: 1rem;
 }
@@ -570,6 +630,143 @@
   }
 }
 
+/* ── Bidang malam: hijau tua, semua token teks dibalik ── */
+.mjs-calm .calm-night {
+  --calm-btn-fill: var(--calm-on-teak);
+  --calm-btn-fill-ink: var(--calm-action-ink);
+  --calm-bg: var(--calm-teak-dark);
+  --calm-ink: var(--calm-on-teak);
+  --calm-ink-soft: #e3ebe4;
+  --calm-ink-muted: var(--calm-on-teak-muted);
+  --calm-focus: var(--calm-gold);
+  background: var(--calm-teak-dark);
+  color: var(--calm-on-teak);
+}
+.mjs-calm .calm-closing.calm-night {
+  background: var(--calm-teak);
+}
+@media (max-width: 480px) {
+  .mjs-calm .calm-closing .calm-h2 {
+    font-size: clamp(1.75rem, 8.4vw, 2.25rem);
+  }
+}
+
+/* ── Waktu shalat: lima jendela dengan warna langit pada jamnya ── */
+.mjs-calm .calm-prayer-next {
+  display: grid;
+  gap: 0.25rem;
+  color: var(--calm-gold);
+  font-size: var(--calm-step-2);
+  line-height: 1.3;
+}
+.mjs-calm .calm-prayer-next span {
+  color: var(--calm-ink-muted);
+  font-size: var(--calm-step-0);
+}
+.mjs-calm .calm-prayer-list {
+  margin-top: clamp(2rem, 5vw, 4rem);
+}
+.mjs-calm .calm-prayer-list > li {
+  display: grid;
+  grid-template-columns: 3.25rem 1fr auto;
+  align-items: center;
+  gap: 1.125rem;
+  padding: 0.75rem 1rem 0.75rem 0.75rem;
+  border-radius: var(--calm-radius);
+}
+.mjs-calm .calm-prayer-list > li[data-next] {
+  background: var(--calm-on-teak);
+  color: var(--calm-action-ink);
+}
+.mjs-calm .calm-prayer-sky {
+  position: relative;
+  display: block;
+  height: 4.25rem;
+  background: linear-gradient(to top, var(--sky-low), var(--sky-high) 75%);
+}
+.mjs-calm .calm-prayer-sun {
+  position: absolute;
+  left: 50%;
+  bottom: var(--sun);
+  width: 26%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--sun-color, #fff3cf);
+  transform: translateX(-50%);
+}
+.mjs-calm [data-sky="subuh"] { --sky-high: #2a4682; --sky-low: #f0b28f; --sun: -18%; --sun-color: #ffd9a8; }
+.mjs-calm [data-sky="dzuhur"] { --sky-high: #6fa9e2; --sky-low: #cfe3f7; --sun: 58%; }
+.mjs-calm [data-sky="ashar"] { --sky-high: #8db8df; --sky-low: #f4d596; --sun: 32%; --sun-color: #fff0bd; }
+.mjs-calm [data-sky="maghrib"] { --sky-high: #4a3f73; --sky-low: #ee8a4c; --sun: -8%; --sun-color: #ffd27a; }
+.mjs-calm [data-sky="isya"] { --sky-high: #1b3767; --sky-low: #4d79a8; --sun: 56%; --sun-color: #e9eef4; }
+.mjs-calm .calm-prayer-name {
+  font-weight: 700;
+  font-size: var(--calm-step-0);
+}
+.mjs-calm .calm-prayer-time {
+  font-weight: 800;
+  font-size: var(--calm-step-2);
+  letter-spacing: -0.02em;
+}
+.mjs-calm .calm-prayer-note {
+  margin-top: 1.5rem;
+  color: var(--calm-ink-muted);
+  font-size: var(--calm-step--1);
+}
+@media (min-width: 768px) {
+  .mjs-calm .calm-prayer-list {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(0.5rem, 1.2vw, 1.25rem);
+  }
+  .mjs-calm .calm-prayer-list > li {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 0.125rem;
+    padding: clamp(0.75rem, 1.2vw, 1.25rem) clamp(0.75rem, 1.2vw, 1.25rem) 1.5rem;
+    text-align: center;
+  }
+  .mjs-calm .calm-prayer-sky {
+    width: 100%;
+    height: clamp(11rem, 24vw, 21rem);
+    margin-bottom: 1.25rem;
+  }
+  .mjs-calm .calm-prayer-time {
+    font-size: clamp(1.75rem, 3.4vw, 3rem);
+    line-height: 1.15;
+  }
+}
+
+/* Lokasi: satu baris di bawah waktu shalat */
+.mjs-calm .calm-visit {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+  margin-top: clamp(3rem, 6vw, 5rem);
+  padding-top: 2rem;
+  border-top: 1px solid rgb(247 245 236 / 0.22);
+}
+.mjs-calm .calm-visit-title {
+  max-width: 16ch;
+  font-weight: 800;
+  font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.mjs-calm .calm-visit-address {
+  max-width: 40ch;
+  font-style: normal;
+  line-height: 1.6;
+  color: var(--calm-ink-soft);
+}
+@media (min-width: 1024px) {
+  .mjs-calm .calm-visit {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) auto;
+    align-items: center;
+    gap: 3rem;
+  }
+}
+
 /* ── Story ── */
 .mjs-calm .calm-story {
   display: grid;
@@ -594,8 +791,7 @@
   }
   .mjs-calm .calm-story-text {
     align-self: end;
-    max-width: 38rem;
-    margin-left: auto;
+    max-width: 46rem;
   }
   .mjs-calm .calm-story-video {
     grid-column: 2;
@@ -751,8 +947,23 @@
   position: relative;
   margin-top: clamp(2.5rem, 5vw, 4.5rem);
 }
-.mjs-calm .calm-disclosure {
-  border-top: 1px solid rgb(18 36 29 / 0.18);
+/* Garis baris digambar lewat --rule (0 → 1) oleh JS; tanpa JS garisnya utuh */
+.mjs-calm .calm-disclosure::before,
+.mjs-calm .calm-news-list > li::before {
+  content: "";
+  display: block;
+  height: 1px;
+  background: rgb(18 36 29 / 0.22);
+  transform: scaleX(var(--rule, 1));
+  transform-origin: left;
+}
+@media (hover: hover) and (pointer: fine) {
+  .mjs-calm .calm-disclosure-toggle > :is(.calm-disclosure-title, .calm-disclosure-meta) {
+    transition: translate 500ms cubic-bezier(0.16, 1, 0.3, 1), color var(--calm-dur-short) var(--calm-ease);
+  }
+  .mjs-calm .calm-disclosure-toggle:hover > :is(.calm-disclosure-title, .calm-disclosure-meta) {
+    translate: 0.75rem 0;
+  }
 }
 .mjs-calm .calm-disclosure-toggle {
   display: grid;
@@ -764,7 +975,7 @@
 }
 .mjs-calm .calm-disclosure-title {
   font-weight: 700;
-  font-size: clamp(1.375rem, 2vw, 1.875rem);
+  font-size: clamp(1.375rem, 2.2vw, 2.125rem);
   line-height: 1.2;
   letter-spacing: -0.015em;
   text-wrap: balance;
@@ -790,7 +1001,11 @@
 .mjs-calm .calm-disclosure[data-open] .calm-disclosure-chevron {
   rotate: 180deg;
 }
+@keyframes calm-panel-in {
+  from { opacity: 0; transform: translateY(-0.75rem); }
+}
 .mjs-calm .calm-disclosure-panel {
+  animation: calm-panel-in 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
   max-width: 56ch;
   padding-bottom: 1.75rem;
   line-height: 1.7;
@@ -826,7 +1041,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mjs-calm .calm-arch-enter {
+  .mjs-calm .calm-arch-enter,
+  .mjs-calm .calm-disclosure-panel {
     animation: none;
   }
 }
@@ -851,6 +1067,7 @@
 }
 .mjs-calm .calm-arcade {
   position: relative;
+  overflow: clip;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(0.375rem, 1.4vw, 1.5rem);
@@ -1039,36 +1256,73 @@
   background: var(--calm-sand);
 }
 .mjs-calm .calm-news-list {
-  display: grid;
-  gap: 2rem;
   margin-top: clamp(2rem, 4vw, 3.5rem);
 }
-@media (min-width: 640px) {
-  .mjs-calm .calm-news-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2.5rem 2rem;
-  }
-}
-@media (min-width: 1200px) {
-  .mjs-calm .calm-news-list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+.mjs-calm .calm-news-item {
+  padding-block: 1.5rem;
 }
 .mjs-calm .calm-news-title {
   font-weight: 700;
-  font-size: var(--calm-step-1);
-  line-height: 1.3;
+  font-size: clamp(1.375rem, 2.4vw, 2.25rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 .mjs-calm .calm-news-meta {
-  margin-top: 0.625rem;
+  margin-top: 0.5rem;
   color: var(--calm-ink-muted);
   font-size: var(--calm-step--1);
+}
+@media (min-width: 900px) {
+  .mjs-calm .calm-news-item {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr) 11rem;
+    align-items: baseline;
+    gap: 2rem;
+    padding-block: 2rem;
+  }
+  .mjs-calm .calm-news-meta {
+    display: contents;
+  }
+  .mjs-calm .calm-news-meta > * {
+    color: var(--calm-ink-muted);
+    font-size: var(--calm-step--1);
+  }
+  .mjs-calm .calm-news-meta time {
+    order: -1;
+  }
+  .mjs-calm .calm-news-meta > :last-child {
+    text-align: right;
+  }
+  .mjs-calm .calm-news-dot {
+    display: none;
+  }
+}
+
+/* Pratinjau foto berita: dinyalakan JS hanya di perangkat bertetikus */
+.mjs-calm .calm-news-body {
+  position: relative;
+}
+.mjs-calm .calm-news-preview {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  display: none;
+  width: 15rem;
+  height: 20rem;
+  pointer-events: none;
+}
+.mjs-calm .calm-news-preview .calm-photo {
+  position: absolute;
+  inset: 0;
 }
 
 /* ── Penutup: foto penuh yang menyambung ke footer ── */
 .mjs-calm .calm-closing-photo {
   overflow: hidden;
-  height: clamp(18rem, 62vw, 92svh);
+  height: clamp(20rem, 62vw, 92svh);
+  background: var(--calm-teak);
 }
 .mjs-calm .calm-closing-photo .calm-photo {
   object-position: 50% 45%;
@@ -1165,6 +1419,34 @@
 .mjs-calm .calm-footer-status:empty {
   display: none;
 }
+.mjs-calm .calm-footer-sign {
+  overflow: clip;
+  text-align: center;
+}
+.mjs-calm .calm-footer-sign > span {
+  display: block;
+  font-weight: 800;
+  font-size: 11vw;
+  line-height: 1.36;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  color: var(--calm-gold);
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .mjs-calm .calm-footer-sign {
+      view-timeline: --papan-nama block;
+    }
+    .mjs-calm .calm-footer-sign > span {
+      animation: calm-sign linear both;
+      animation-timeline: --papan-nama;
+      animation-range: entry 0% entry 130%;
+    }
+  }
+}
+@keyframes calm-sign {
+  from { transform: translateY(85%); }
+}
 .mjs-calm .calm-footer-bottom {
   display: flex;
   flex-wrap: wrap;
@@ -1200,6 +1482,14 @@
 @media (min-width: 1024px) {
   .mjs-calm.calm-navbar {
     padding-top: 0.75rem;
+  }
+}
+.mjs-calm.calm-navbar {
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mjs-calm.calm-navbar[data-tucked]:not(:has(:focus-visible)) {
+    transform: translateY(-115%);
   }
 }
 .mjs-calm .calm-navbar-bar {

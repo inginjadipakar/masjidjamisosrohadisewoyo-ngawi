@@ -3,10 +3,11 @@ import { useDonation } from "../../donasi/DonationContext";
 export function ClosingSection() {
   const { openDonation } = useDonation();
   return (
-    <section aria-labelledby="penutup-judul" className="calm-closing">
+    <section aria-labelledby="penutup-judul" className="calm-night calm-closing">
       <div className="calm-section calm-closing-text">
         <h2 id="penutup-judul" data-reveal="lines" className="calm-h2">
-          Masjid bukan sekadar tempat ibadah. Ia adalah tempat harapan dilahirkan.
+          <span className="block">Masjid bukan sekadar tempat ibadah.</span>{" "}
+          <span className="block">Ia adalah tempat harapan dilahirkan.</span>
         </h2>
         <div>
           <p className="calm-prose">
@@ -19,7 +20,7 @@ export function ClosingSection() {
       </div>
       <div className="calm-closing-photo">
         <img
-          data-reveal="settle"
+          data-reveal="gate"
           src="/media/image/wedding/WhatsApp_Image_2026-08-06_at_10.12.06.jpeg"
           alt="Keluarga dan jamaah berkumpul di halaman depan Masjid Jami Sosrohadisewoyo"
           loading="lazy"

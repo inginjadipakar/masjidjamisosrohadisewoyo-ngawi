@@ -7,6 +7,7 @@ import { Navbar } from "./home/Navbar";
 import { HomePage } from "./home/HomePage";
 import { SiteFooter } from "./home/SiteFooter";
 import type { NavTarget } from "./home/navigation";
+import { formatJam, hitungWaktuShalat, sekarangWib } from "../lib/shalat";
 
 /* Huruf view lama (wedding, sewa, edukasi) */
 const legacyFontStyle = `
@@ -771,12 +772,8 @@ export default function App() {
                   <p className="text-center text-[10px] font-bold tracking-[0.35em] text-[#c9a84c] uppercase mb-8">
                     Jadwal Shalat — Ngawi & Sekitarnya
                   </p>
-                  <div className="grid grid-cols-3 md:grid-cols-6 gap-4 md:gap-0">
-                    {[
-                      { n: 'Subuh', t: '04:28' }, { n: 'Dhuha', t: '06:12' },
-                      { n: 'Dzuhur', t: '11:50' }, { n: 'Ashar', t: '15:06' },
-                      { n: 'Maghrib', t: '17:42' }, { n: 'Isya', t: '18:56' },
-                    ].map((p, i) => (
+                  <div className="grid grid-cols-3 md:grid-cols-5 gap-4 md:gap-0">
+                    {hitungWaktuShalat(sekarangWib(new Date())).map((w) => ({ n: w.nama, t: formatJam(w.menit) })).map((p, i) => (
                       <div
                         key={p.n}
                         className={`text-center md:border-r border-[#c9a84c]/15 last:border-0 ${i < 3 ? 'border-b md:border-b-0 border-[#c9a84c]/15 pb-4 md:pb-0' : ''}`}
@@ -1364,13 +1361,13 @@ export default function App() {
               </div>
             </div>
 
-            {/* YouTube Video Section */}
+            {/* Foto aula */}
             <div className="max-w-[1240px] mx-auto px-6 mb-16">
               <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200/80">
                 <div className="mb-5 flex items-center justify-between">
                   <div>
                     <span className="text-[#0F766E] text-xs font-bold uppercase tracking-widest block mb-1">
-                      Video Tur & Profil
+                      Foto Aula
                     </span>
                     <h3
                       className="text-2xl sm:text-3xl font-black text-slate-900"
@@ -1380,15 +1377,13 @@ export default function App() {
                     </h3>
                   </div>
                 </div>
-                {/* YouTube Embed Player */}
                 <div className="relative w-full aspect-video rounded-2xl overflow-hidden shadow-md bg-black">
-                  <iframe
-                    className="w-full h-full"
-                    src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=0&rel=0"
-                    title="Video Profil Sewa Ruangan Masjid Jami Sosrohadisewoyo"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  ></iframe>
+                  <img
+                    className="w-full h-full object-cover"
+                    src="/media/image/aula.jpg"
+                    alt="Aula Masjid Jami Sosrohadisewoyo"
+                    loading="lazy"
+                  />
                 </div>
               </div>
             </div>

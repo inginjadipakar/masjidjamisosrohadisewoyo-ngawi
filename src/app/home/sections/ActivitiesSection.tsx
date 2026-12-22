@@ -38,7 +38,7 @@ export function ActivitiesSection({ onNavigate }: { onNavigate: (t: NavTarget) =
         </p>
       </header>
 
-      <ul className="calm-disclosures">
+      <ul data-reveal="rows" className="calm-disclosures">
         {ACTIVITIES.map((item) => {
           const open = openId === item.id;
           const panelId = `${baseId}-${item.id}`;

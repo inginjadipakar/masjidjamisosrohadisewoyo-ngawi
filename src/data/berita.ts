@@ -5,6 +5,8 @@ export interface NewsItem {
   title: string;
   /** Tanggal terbit, format ISO (YYYY-MM-DD). */
   date: string;
+  /** Foto kegiatannya; tampil sebagai pratinjau di daftar berita. */
+  image: string;
 }
 
 export const NEWS: NewsItem[] = [
@@ -13,15 +15,17 @@ export const NEWS: NewsItem[] = [
     pillar: "Baitul Mal",
     title: "Acara Santunan Kolaborasi dengan Kecanduan Sedekah Ngawi dan Laz Ummul Quro",
     date: "2026-07-28",
+    image: "/media/image/santunan.jpeg",
   },
-  { id: 2, pillar: "Baitul Muamalah", title: "Aula Masjid Tersedia untuk Acara Keluarga & Korporat", date: "2026-07-22" },
+  { id: 2, pillar: "Baitul Muamalah", title: "Aula Masjid Tersedia untuk Acara Keluarga & Korporat", date: "2026-07-22", image: "/media/image/aula.jpg" },
   {
     id: 3,
     pillar: "Baitul Mal",
     title: "Bingkisan Keluarga Dhuafa dan Lansia Dhuafa di Sekitar Masjid Jami Sosrohadisewoyo",
     date: "2026-07-15",
+    image: "/media/image/lansia.jpeg",
   },
-  { id: 4, pillar: "Baitullah", title: "Kelas Tahsin Batch 12 Resmi Dibuka, Daftar Sekarang", date: "2026-07-10" },
+  { id: 4, pillar: "Baitullah", title: "Kelas Tahsin Batch 12 Resmi Dibuka, Daftar Sekarang", date: "2026-07-10", image: "/media/image/bg/bg%20(9).jpeg" },
 ];
 
 /** "2026-07-10" → "10 Juli 2026" */

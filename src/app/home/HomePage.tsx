@@ -7,18 +7,20 @@ import { HeroSection } from "./sections/HeroSection";
 import { InviteSection } from "./sections/InviteSection";
 import { NewsSection } from "./sections/NewsSection";
 import { PillarsSection } from "./sections/PillarsSection";
+import { PrayerSection } from "./sections/PrayerSection";
 import { StorySection } from "./sections/StorySection";
 
 const scrollToId = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
 /**
- * Beranda: hero foto jamaah → cerita → tiga pilar → kegiatan →
+ * Beranda: hero foto jamaah → waktu shalat dan lokasi → cerita → tiga pilar → kegiatan →
  * ajakan → ke mana donasi mengalir → berita → penutup.
  */
 export function HomePage({ onNavigate }: { onNavigate: (t: NavTarget) => void }) {
   return (
     <HomeFrame>
       <HeroSection onExplore={() => scrollToId("story-section")} />
+      <PrayerSection />
       <StorySection onShowPillars={() => scrollToId("pilar-section")} />
       <PillarsSection onNavigate={onNavigate} />
       <ActivitiesSection onNavigate={onNavigate} />

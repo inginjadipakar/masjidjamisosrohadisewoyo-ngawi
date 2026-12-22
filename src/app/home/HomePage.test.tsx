@@ -51,7 +51,7 @@ test("reduced motion: tidak ada elemen yang tertinggal tersembunyi", async () =>
 test("urutan section sesuai cerita", () => {
   const { container } = renderHome();
   const ids = [...container.querySelectorAll("section[id]")].map((s) => s.id);
-  expect(ids).toEqual(["story-section", "pilar-section", "program-section", "cta-section", "donasi-section", "berita-section"]);
+  expect(ids).toEqual(["shalat-section", "story-section", "pilar-section", "program-section", "cta-section", "donasi-section", "berita-section"]);
   expect(container.querySelector("h1")).not.toBeNull();
   expect(container.querySelectorAll("h1")).toHaveLength(1);
 });

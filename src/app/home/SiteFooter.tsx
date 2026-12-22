@@ -112,6 +112,11 @@ export function SiteFooter({ onNavigate }: { onNavigate: (t: NavTarget) => void 
           </div>
         </div>
 
+        {/* Nama seperti huruf besar di halaman masjid; logo di atas sudah menyebutkannya untuk pembaca layar */}
+        <div aria-hidden className="calm-footer-sign">
+          <span>Sosrohadisewoyo</span>
+        </div>
+
         <div className="calm-footer-bottom">
           <p>
             © 2026 Masjid Jami Sosrohadisewoyo. Hak cipta dilindungi. · Dibuat oleh{" "}
