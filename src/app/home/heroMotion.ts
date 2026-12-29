@@ -5,7 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { archPath, coverArch, coverFit, growArch } from "./arch";
 import type { ArchBox } from "./arch";
-import { playIntro, shouldPlayIntro } from "./intro";
+import { playIntro, shouldPlayIntro, TITLE_DELAY } from "./intro";
 import { MOTION_OK } from "./motion";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -105,7 +105,7 @@ export function useHeroEntrance(root: RefObject<HTMLElement | null>): void {
         mask: "lines",
         autoSplit: true,
         onSplit: (self) =>
-          gsap.from(self.lines, { yPercent: 105, duration: 1.2, ease: "expo.out", stagger: 0.1, delay: intro ? 1.25 : 0.1 }),
+          gsap.from(self.lines, { yPercent: 105, duration: 1.2, ease: "expo.out", stagger: 0.1, delay: intro ? TITLE_DELAY : 0.1 }),
       });
 
       // Kedalaman: ruang di balik lengkung bergeser halus mengikuti kursor.

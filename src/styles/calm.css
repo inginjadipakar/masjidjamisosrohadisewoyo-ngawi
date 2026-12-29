@@ -373,7 +373,7 @@
   object-fit: cover;
 }
 
-/* ── Pembuka: tirai hijau yang membuka lewat lengkung ── */
+/* ── Pembuka: cahaya menyusuri rangka logo, lalu tirai membuka lewat lengkung ── */
 .calm-intro {
   position: fixed;
   inset: 0;
@@ -382,13 +382,26 @@
   height: 100%;
   pointer-events: none;
 }
-.calm-intro path:first-child {
+.calm-intro-veil {
   fill: #0a3b2f;
 }
-.calm-intro path:last-child {
+.calm-intro-edge {
   fill: none;
   stroke: #efb72f;
   stroke-width: 2;
+}
+.calm-intro-light path {
+  fill: none;
+  stroke-linejoin: round;
+}
+.calm-intro-light .calm-intro-pendar {
+  stroke: #ffcf5c;
+  stroke-width: 13;
+  filter: url(#pembuka-pendar);
+}
+.calm-intro-light .calm-intro-inti {
+  stroke: #fffaf0;
+  stroke-width: 4;
 }
 
 /* ── Hero: masuk lewat lengkung fasad ── */
