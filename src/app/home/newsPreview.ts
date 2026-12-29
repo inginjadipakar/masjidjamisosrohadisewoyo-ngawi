@@ -3,7 +3,7 @@ import gsap from "gsap";
 import { MOTION_OK } from "./motion";
 
 /**
- * Foto dalam lengkung yang mengikuti kursor di daftar berita.
+ * Foto yang mengikuti kursor di daftar berita.
  * Hanya hiasan untuk perangkat bertetikus; di HP daftar tetap teks biasa.
  */
 export function useNewsPreview(list: RefObject<HTMLElement | null>, preview: RefObject<HTMLElement | null>) {

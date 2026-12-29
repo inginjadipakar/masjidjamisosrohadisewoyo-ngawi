@@ -625,10 +625,9 @@
   display: grid;
   gap: 1.25rem;
 }
-/* Foto di dalam lengkung fasad */
-.mjs-calm .calm-arch {
+/* Bingkai foto dan video: persegi panjang utuh */
+.mjs-calm .calm-media {
   overflow: hidden;
-  clip-path: url(#calm-lengkung);
   background: var(--calm-teak);
 }
 @media (min-width: 1024px) {
@@ -851,34 +850,55 @@
   gap: 2rem;
 }
 .mjs-calm .calm-story-video {
-  width: min(100%, 20rem);
-  aspect-ratio: 3 / 4;
+  position: relative;
+  width: 100%;
+  max-width: 1100px;
+  aspect-ratio: 16 / 9;
   margin-inline: auto;
 }
-.mjs-calm .calm-story-video .calm-photo {
-  object-position: 50% 100%;
+.mjs-calm .calm-video-controls {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+}
+.mjs-calm .calm-video-controls button {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  background: var(--calm-teak-dark);
+  color: var(--calm-on-teak);
+}
+.mjs-calm .calm-video-controls button:hover {
+  color: var(--calm-gold);
+}
+.mjs-calm .calm-video-controls button:focus-visible {
+  outline-color: var(--calm-gold);
+  outline-offset: -4px;
+}
+.mjs-calm .calm-video-controls svg {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 @media (min-width: 1024px) {
   .mjs-calm .calm-story {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-    grid-template-rows: auto 1fr;
-    gap: 3rem 5rem;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: end;
+    gap: 5rem;
   }
   .mjs-calm .calm-story-title {
     font-size: clamp(3.5rem, 6.6vw, 6.5rem);
   }
   .mjs-calm .calm-story-text {
-    align-self: end;
     max-width: 46rem;
   }
   .mjs-calm .calm-story-video {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    width: 100%;
+    grid-column: 1 / -1;
   }
 }
 
-/* ── Tiga pilar: jendela lengkung di atas hijau karpet ── */
+/* ── Tiga pilar: jendela foto di atas hijau karpet ── */
 .mjs-calm .calm-pillars {
   position: relative;
   margin-top: clamp(4rem, 8vw, 6.5rem);
@@ -904,10 +924,9 @@
   scroll-margin-top: 96px;
 }
 .mjs-calm .calm-pillar-photo {
-  width: min(100%, 22rem);
-  aspect-ratio: 5 / 6;
-  margin-inline: auto;
-  clip-path: url(#calm-lengkung);
+  width: 100%;
+  max-width: 40rem;
+  aspect-ratio: 4 / 5;
 }
 .mjs-calm .calm-pillar-photo img,
 .mjs-calm .calm-window-pane img {
@@ -986,7 +1005,7 @@
     --half: min(39svh, 24vw);
     top: calc(50svh + 2.25rem - var(--half));
     height: calc(2 * var(--half));
-    aspect-ratio: 300 / 420;
+    aspect-ratio: 4 / 5;
     margin: calc(50svh + 2.25rem - var(--half)) auto calc(50svh - 2.25rem - var(--half));
     color: #f1e9da;
   }
@@ -998,8 +1017,8 @@
   }
   .mjs-calm .calm-window-pane {
     position: absolute;
-    inset: 10% 12% 0;
-    clip-path: url(#calm-lengkung);
+    inset: 1.25rem;
+    overflow: hidden;
   }
   .mjs-calm .calm-window-pane img {
     position: absolute;
@@ -1020,7 +1039,7 @@
   }
 }
 
-/* ── Kegiatan: daftar berhuruf besar, foto dalam lengkung ── */
+/* ── Kegiatan: daftar berhuruf besar, foto utuh di samping ── */
 .mjs-calm .calm-disclosures {
   position: relative;
   margin-top: clamp(2.5rem, 5vw, 4.5rem);
@@ -1089,14 +1108,15 @@
   line-height: 1.7;
 }
 .mjs-calm .calm-activity-photo {
-  width: min(100%, 17rem);
-  aspect-ratio: 5 / 6;
-  margin: 0.25rem auto 1.5rem;
+  width: 100%;
+  max-width: 36rem;
+  aspect-ratio: 4 / 3;
+  margin: 0.25rem 0 1.5rem;
 }
-.mjs-calm .calm-arch-enter {
-  animation: calm-arch-enter 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+.mjs-calm .calm-photo-enter {
+  animation: calm-photo-enter 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-@keyframes calm-arch-enter {
+@keyframes calm-photo-enter {
   from { transform: translateY(100%); }
 }
 @media (max-width: 1023px) {
@@ -1107,25 +1127,24 @@
 @media (min-width: 1024px) {
   .mjs-calm .calm-disclosures {
     min-height: 34rem;
-    padding-right: calc(24rem + 6vw);
+    padding-right: calc(clamp(24rem, 34vw, 30rem) + 5vw);
   }
   .mjs-calm .calm-activity-photo {
     position: absolute;
     top: 0;
     right: 0;
-    width: 24rem;
+    width: clamp(24rem, 34vw, 30rem);
     margin: 0;
-    aspect-ratio: 5 / 7;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mjs-calm .calm-arch-enter,
+  .mjs-calm .calm-photo-enter,
   .mjs-calm .calm-disclosure-panel {
     animation: none;
   }
 }
 
-/* ── Ajakan: deretan lengkung seperti fasad ── */
+/* ── Ajakan: tiga foto berjajar ── */
 .mjs-calm .calm-invite {
   background: var(--calm-sand);
 }
@@ -1143,25 +1162,36 @@
     gap: 4rem;
   }
 }
-.mjs-calm .calm-arcade {
+.mjs-calm .calm-trio {
   position: relative;
   overflow: clip;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(0.375rem, 1.4vw, 1.5rem);
-  padding: clamp(0.75rem, 2vw, 2rem) clamp(0.375rem, 1.4vw, 1.5rem) 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1.4vw, 1.5rem);
+  padding: clamp(0.75rem, 2vw, 2rem) clamp(0.5rem, 1.4vw, 1.5rem);
   border-top: 1px solid rgb(18 36 29 / 0.18);
   color: #fffdf8;
 }
-.mjs-calm .calm-arcade-wall {
+.mjs-calm .calm-trio-wall {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-.mjs-calm .calm-arcade .calm-arch {
+.mjs-calm .calm-trio .calm-media {
   position: relative;
-  height: clamp(13rem, 46vw, 40rem);
+  aspect-ratio: 4 / 3;
+}
+@media (max-width: 767px) {
+  .mjs-calm .calm-trio .calm-media:nth-child(2) {
+    grid-column: 1 / -1;
+    aspect-ratio: 3 / 2;
+  }
+}
+@media (min-width: 768px) {
+  .mjs-calm .calm-trio {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 /* ── Ayat sedekah: foto padi selebar layar ── */
@@ -1226,7 +1256,7 @@
 }
 .mjs-calm .calm-purpose {
   display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 1rem 1.25rem;
   padding-block: 1.5rem;
@@ -1235,8 +1265,7 @@
   padding-top: 0;
 }
 .mjs-calm .calm-purpose-media {
-  display: grid;
-  aspect-ratio: 5 / 7;
+  aspect-ratio: 3 / 2;
 }
 .mjs-calm .calm-purpose-name {
   font-weight: 800;
@@ -1251,14 +1280,16 @@
   color: var(--calm-ink-soft);
 }
 .mjs-calm .calm-purpose-cta {
-  grid-column: 2;
   justify-self: start;
 }
 @media (min-width: 640px) {
   .mjs-calm .calm-purpose {
-    grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+    grid-template-columns: 11rem minmax(0, 1fr) auto;
     align-items: center;
     column-gap: 2rem;
+  }
+  .mjs-calm .calm-purpose-media {
+    aspect-ratio: 4 / 3;
   }
   .mjs-calm .calm-purpose-cta {
     grid-column: 3;
@@ -1425,8 +1456,8 @@
   left: 0;
   z-index: 2;
   display: none;
-  width: 15rem;
-  height: 20rem;
+  width: 18rem;
+  height: 13.5rem;
   pointer-events: none;
 }
 .mjs-calm .calm-news-preview .calm-photo {

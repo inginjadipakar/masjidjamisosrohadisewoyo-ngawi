@@ -11,7 +11,6 @@ import type { RefObject } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { archPath, coverArch, growArch } from "./arch";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -29,11 +28,11 @@ const settleAt = (el: HTMLElement) => (isShort(el) ? "center 48%" : "bottom bott
 /**
  * Menganimasikan setiap [data-reveal] di dalam scope saat digulir ke layar.
  * - "lines": judul naik baris demi baris dari balik garis, sekali.
- * - "arch": foto naik mengisi lengkung pembungkusnya, sekali.
+ * - "widen": bingkai video membesar sampai ukuran penuh mengikuti gulir; isinya selalu utuh.
  * - "ink": paragraf menebal kata demi kata mengikuti gulir.
  * - "rows": garis tiap baris tergambar, isinya naik, sekali.
- * - "arcade": deretan lengkung bangkit dari tanah mengikuti gulir.
- * - "gate": foto penuh yang membuka dari satu lengkung mengikuti gulir.
+ * - "stagger": deretan foto naik dengan jarak berbeda mengikuti gulir.
+ * - "open": foto melebar dari bingkai di tengah sampai selebar layar mengikuti gulir.
  * - tanpa nilai: naik 24px dan memudar masuk, sekali.
  */
 export function useCalmReveal(scope: RefObject<HTMLElement | null>): void {
@@ -55,13 +54,11 @@ export function useCalmReveal(scope: RefObject<HTMLElement | null>): void {
                   gsap.from(self.lines, { yPercent: 105, duration: 0.9, ease: "expo.out", stagger: 0.08, scrollTrigger: trigger }),
               });
               break;
-            case "arch":
-              // Pemicunya pembungkus: foto sendiri sedang digeser ke bawah.
+            case "widen":
               gsap.from(el, {
-                yPercent: 100,
-                duration: 1.1,
-                ease: "expo.out",
-                scrollTrigger: { ...trigger, trigger: el.parentElement, start: "top 75%" },
+                scale: 0.62,
+                ease: "none",
+                scrollTrigger: { trigger: el, start: "top bottom", end: "center 58%", scrub: 0.4 },
               });
               break;
             case "windows":
@@ -97,39 +94,26 @@ export function useCalmReveal(scope: RefObject<HTMLElement | null>): void {
                 gsap.from(row.firstElementChild, { y: 36, opacity: 0, duration: 0.9, ease: "expo.out", scrollTrigger: rowTrigger });
               });
               break;
-            case "arcade":
-              // Tiga lengkung bangkit dari tanah dengan jarak berbeda; yang tengah tiba lebih dulu.
-              (Array.from(el.querySelectorAll(".calm-arch")) as HTMLElement[]).forEach((arch, i) => {
-                gsap.from(arch, {
-                  yPercent: i === 1 ? 45 : 80,
+            case "stagger":
+              (Array.from(el.querySelectorAll(".calm-media")) as HTMLElement[]).forEach((photo, i) => {
+                gsap.from(photo, {
+                  y: [60, 160, 260][i % 3],
                   ease: "none",
                   scrollTrigger: { trigger: el, start: "top bottom", end: () => settleAt(el), scrub: 0.5 },
                 });
-                gsap.from(arch.firstElementChild, {
-                  scale: 1.3,
-                  ease: "none",
-                  scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.5 },
-                });
               });
               break;
-            case "gate": {
-              // Kebalikan perjalanan di hero: lengkung melebar sampai seluruh halaman masjid terlihat.
+            case "open": {
               const box = el.parentElement!;
-              const state = { p: 0 };
-              const draw = () => {
-                const w = box.offsetWidth;
-                const h = box.offsetHeight;
-                const seedW = Math.min(w * 0.5, h * 0.6);
-                const seed = { cx: w / 2, top: h * 0.14, width: seedW, height: h * 0.86 };
-                el.style.clipPath = state.p >= 1 ? "none" : `path("${archPath(growArch(seed, coverArch(w, h), state.p))}")`;
-              };
-              draw();
-              gsap.to(state, {
-                p: 1,
-                ease: "none",
-                onUpdate: draw,
-                scrollTrigger: { trigger: box, start: () => (isShort(box) ? "top 95%" : "top 60%"), end: () => settleAt(box), scrub: 0.4, onRefresh: draw },
-              });
+              gsap.fromTo(
+                el,
+                { clipPath: "inset(12% 22% 12% 22%)" },
+                {
+                  clipPath: "inset(0% 0% 0% 0%)",
+                  ease: "none",
+                  scrollTrigger: { trigger: box, start: () => (isShort(box) ? "top 95%" : "top 75%"), end: () => settleAt(box), scrub: 0.4 },
+                }
+              );
               break;
             }
             default:
@@ -137,10 +121,7 @@ export function useCalmReveal(scope: RefObject<HTMLElement | null>): void {
           }
         });
       }, root);
-      return () => {
-        ctx.revert();
-        root.querySelectorAll<HTMLElement>('[data-reveal="gate"]').forEach((el) => (el.style.clipPath = ""));
-      };
+      return () => ctx.revert();
     });
     return () => mm.revert();
   }, [scope]);

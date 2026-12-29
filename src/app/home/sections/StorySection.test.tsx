@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StorySection } from "./StorySection";
 
@@ -45,4 +45,30 @@ test("gerak normal: video berjalan otomatis tanpa suara", () => {
   const video = container.querySelector("video")!;
   expect(video.autoplay).toBe(true);
   expect(video.muted).toBe(true);
+});
+
+test("video dari pengurus tampil utuh dengan gambar awal", () => {
+  mockReduce(false);
+  const { container } = render(<StorySection onShowPillars={() => {}} />);
+  const video = container.querySelector("video")!;
+  expect(video.getAttribute("src")).toBe("/media/vidio/cerita-masjid.mp4");
+  expect(video.getAttribute("poster")).toBe("/media/vidio/cerita-masjid.webp");
+  expect(video.loop).toBe(true);
+});
+
+test("pengunjung bisa menyalakan suara dan menjeda video", async () => {
+  mockReduce(false);
+  const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  const { container } = render(<StorySection onShowPillars={() => {}} />);
+  const video = container.querySelector("video")!;
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: "Nyalakan suara" }));
+  expect(video.muted).toBe(false);
+  await user.click(screen.getByRole("button", { name: "Matikan suara" }));
+  expect(video.muted).toBe(true);
+  fireEvent.play(video);
+  await user.click(screen.getByRole("button", { name: "Jeda video" }));
+  expect(pause).toHaveBeenCalled();
+  fireEvent.pause(video);
+  expect(screen.getByRole("button", { name: "Putar video" })).toBeInTheDocument();
 });

@@ -30,9 +30,9 @@ export function NewsSection() {
               </li>
             ))}
           </ol>
-          <div ref={preview} aria-hidden className="calm-arch calm-news-preview">
+          <div ref={preview} aria-hidden className="calm-media calm-news-preview">
             {NEWS.map((item) => (
-              <img key={item.id} {...foto(item.image, [240, 320])} alt="" loading="lazy" className="calm-photo" />
+              <img key={item.id} {...foto(item.image, [288, 216])} alt="" loading="lazy" className="calm-photo" />
             ))}
           </div>
         </div>

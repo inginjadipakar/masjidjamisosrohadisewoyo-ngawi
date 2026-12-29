@@ -21,7 +21,7 @@ export function ClosingSection() {
       </div>
       <div className="calm-closing-photo">
         <img
-          data-reveal="gate"
+          data-reveal="open"
           {...foto("/media/image/wedding/WhatsApp_Image_2026-08-06_at_10.12.06.jpeg", "(max-width: 767px) 105vw, 100vw")}
           alt="Keluarga dan jamaah berkumpul di halaman depan Masjid Jami Sosrohadisewoyo"
           loading="lazy"

@@ -25,18 +25,18 @@ export function InviteSection() {
           </button>
         </div>
       </div>
-      {/* Tiga lengkung berjajar dengan dinding kerawang, seperti fasad masjid */}
-      <div data-reveal="arcade" className="calm-arcade">
-        <svg aria-hidden className="calm-arcade-wall">
+      {/* Tiga foto utuh di atas dinding kerawang */}
+      <div data-reveal="stagger" className="calm-trio">
+        <svg aria-hidden className="calm-trio-wall">
           <defs>
             <KerawangPattern id={patternId} size={44} />
           </defs>
           <rect width="100%" height="100%" fill={`url(#${patternId})`} />
         </svg>
         {PHOTOS.map((photo) => (
-          <div key={photo.src} className="calm-arch">
+          <div key={photo.src} className="calm-media">
             <img
-              {...foto(photo.src, [453, 640])}
+              {...foto(photo.src, "(max-width: 767px) 100vw, 40vw")}
               alt={photo.alt}
               loading="lazy"
               className="calm-photo"

@@ -24,7 +24,7 @@ function Probe() {
   return (
     <section ref={scope}>
       <p data-reveal>Halo</p>
-      <img data-reveal="arch" src="/media/image/aula.jpg" alt="foto" />
+      <img data-reveal="widen" src="/media/image/aula.jpg" alt="foto" />
     </section>
   );
 }

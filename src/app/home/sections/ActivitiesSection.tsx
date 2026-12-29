@@ -59,8 +59,8 @@ export function ActivitiesSection({ onNavigate }: { onNavigate: (t: NavTarget) =
                 </button>
               </h3>
               {item.id === shownId && (
-                <div className="calm-arch calm-activity-photo">
-                  <img {...foto(item.image, [384, 540])} alt={item.imageAlt} loading="lazy" className="calm-photo calm-arch-enter" />
+                <div className="calm-media calm-activity-photo">
+                  <img {...foto(item.image, [480, 360])} alt={item.imageAlt} loading="lazy" className="calm-photo calm-photo-enter" />
                 </div>
               )}
               {open && (

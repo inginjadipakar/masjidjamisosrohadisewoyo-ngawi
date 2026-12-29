@@ -37,7 +37,7 @@ test("beranda bebas klaim angka; foto stok hanya untuk suasana, bukan masjid ata
 
 test("tidak ada foto yang dipakai dua kali di beranda", () => {
   const { container } = renderHome();
-  // Jendela lengkung pilar (aria-hidden) mengulang foto tiap pilar; hanya salah satunya yang tampil per ukuran layar.
+  // Jendela pilar (aria-hidden) mengulang foto tiap pilar; hanya salah satunya yang tampil per ukuran layar.
   const srcs = [...container.querySelectorAll("img")]
     .filter((i) => !i.closest("[aria-hidden]"))
     .map((i) => i.getAttribute("src"));
@@ -55,6 +55,14 @@ test("reduced motion: tidak ada elemen yang tertinggal tersembunyi", async () =>
     (el) => el.style.opacity === "0" || el.style.clipPath.includes("100%") || el.style.visibility === "hidden"
   );
   expect(hidden).toEqual([]);
+});
+
+test("foto dan video tampil utuh, tanpa potongan lengkung", () => {
+  mockMotion(true);
+  const { container } = renderHome();
+  expect(container.querySelector("#calm-lengkung, .calm-arch")).toBeNull();
+  const css = readFileSync("src/styles/calm.css", "utf8");
+  expect(css).not.toMatch(/calm-lengkung|calm-arch/);
 });
 
 test("urutan section sesuai cerita", () => {

@@ -10,9 +10,9 @@ const ZAKAT: NavTarget = { kind: "view", view: "zakat", hash: "zakat" };
 
 /** Foto asli per tujuan, kecuali zakat: beras dari Unsplash (Cindy Bissig). */
 const PHOTOS: Record<DonationPurposeId, { src: string; alt: string; position?: string }> = {
-  infak: { src: "/media/image/bg/bg%20(8).jpeg", alt: "Pengurus berbincang dengan jamaah di dalam masjid", position: "20% 50%" },
-  wakaf: { src: "/media/image/bg/bg%20(3).jpeg", alt: "Mihrab masjid dengan ukiran kayu dan lampu", position: "50% 22%" },
-  santunan: { src: "/media/image/bg/bg%20(1).jpeg", alt: "Pengurus dan anak-anak di depan spanduk santunan yatim", position: "50% 72%" },
+  infak: { src: "/media/image/bg/bg%20(8).jpeg", alt: "Pengurus berbincang dengan jamaah di dalam masjid", position: "50% 50%" },
+  wakaf: { src: "/media/image/bg/bg%20(3).jpeg", alt: "Mihrab masjid dengan ukiran kayu dan lampu", position: "50% 58%" },
+  santunan: { src: "/media/image/bg/bg%20(1).jpeg", alt: "Pengurus dan anak-anak di depan spanduk santunan yatim", position: "50% 88%" },
   zakat: { src: "/media/image/unsplash/beras-480.webp", alt: "Segenggam beras di telapak tangan" },
 };
 
@@ -69,7 +69,7 @@ export function GivingSection({ onNavigate }: { onNavigate: (t: NavTarget) => vo
           const photo = PHOTOS[purpose.id];
           return (
             <li key={purpose.id} className="calm-purpose">
-              <div className="calm-arch calm-purpose-media">
+              <div className="calm-media calm-purpose-media">
                 <img
                   src={photo.src}
                   alt={photo.alt}
